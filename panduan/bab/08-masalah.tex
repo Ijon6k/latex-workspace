@@ -1,0 +1,202 @@
+% =====================================================================
+\chapter{Kalau Ada Masalah}
+% =====================================================================
+
+\begin{tldr}
+  \bhead{accent}{\faIcon{bolt}\enspace TL;DR}
+  Hampir semua error LaTeX punya tiga penyebab: karakter khusus yang
+  tidak dilindungi, kurung kurawal yang tidak seimbang, atau lingkungan
+  yang lupa ditutup. Baca baris pertama pesan error dan nomor barisnya,
+  bukan tumpukan pesan di bawahnya.
+\end{tldr}
+
+\section{Cara membaca pesan error}
+
+LaTeX selalu menyebut nama file dan nomor baris. Mulai dari situ.
+
+\begin{codebox}
+\begin{lstlisting}[style=tree]
+./chapters/04-hasil.tex:128: LaTeX Error: \begin{table} on
+input line 128 ended by \end{document}.
+\end{lstlisting}
+\end{codebox}
+
+Pesan di atas berarti: di file \code{04-hasil.tex} baris 128, ada
+\code{\textbackslash begin\{table\}} yang tidak pernah ditutup. Cari
+\code{\textbackslash end\{table\}} yang hilang.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}L{4.2cm} X@{}}
+  \toprule
+  \rowcolor{accentlight}
+  \textbf{Kata kunci pesan} & \textbf{Artinya} \\
+  \midrule
+  \code{Undefined control sequence} & Perintah salah ketik atau paketnya belum dipanggil. \\
+  \addlinespace[2pt]
+  \code{Missing \$ inserted} & Kamu memakai simbol matematika di luar mode matematika. \\
+  \addlinespace[2pt]
+  \code{Runaway argument} & Kurung kurawal tidak seimbang. \\
+  \addlinespace[2pt]
+  \code{File not found} & Nama file atau gambarnya salah. \\
+  \addlinespace[2pt]
+  \code{Too deeply nested} & Terlalu banyak daftar bersarang. \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Error yang paling sering terjadi}
+
+\subsection{Karakter khusus tidak dilindungi}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}L{3.0cm} L{4.0cm} X@{}}
+  \toprule
+  \rowcolor{accentlight}
+  \textbf{Karakter} & \textbf{Salah} & \textbf{Benar} \\
+  \midrule
+  Persen & \code{50\%} & \code{50\textbackslash\%} \\
+  \addlinespace[1pt]
+  Dan & \code{R\&D} & \code{R\textbackslash\&D} \\
+  \addlinespace[1pt]
+  Garis bawah & \code{file\_name} & \code{file\textbackslash\_name} \\
+  \addlinespace[1pt]
+  Pagar & \code{\#1} & \code{\textbackslash\#1} \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Lingkungan tidak ditutup}
+
+Setiap \code{\textbackslash begin\{...\}} harus punya pasangan
+\code{\textbackslash end\{...\}} dengan nama yang sama persis.
+
+\begin{codebox}
+\begin{lstlisting}[style=latex]
+\begin{figure}[H]
+  \centering
+  \includegraphics{...}
+  \caption{...}
+\end{figure}     % <- jangan lupa ini
+\end{lstlisting}
+\end{codebox}
+
+\subsection{Gambar tidak ditemukan}
+
+\begin{itemize}
+  \item Pastikan file benar-benar ada di \code{tes/images/}.
+  \item Nama file harus sama persis, termasuk huruf besar-kecil.
+  \item Jangan sertakan path folder; cukup nama filenya.
+  \item Ekstensi boleh ditulis atau tidak
+        (\code{foto.jpg} atau \code{foto}).
+\end{itemize}
+
+\section{Sitasi tampil sebagai tanda tanya}
+
+Kalau di PDF muncul \code{[?]} atau \code{(?)}, artinya Biber belum
+menghasilkan daftar pustaka. Penyebab dan solusinya:
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}L{5.0cm} X@{}}
+  \toprule
+  \rowcolor{accentlight}
+  \textbf{Penyebab} & \textbf{Solusi} \\
+  \midrule
+  Kunci sitasi salah ketik & Cocokkan dengan kunci di \code{.bib}. \\
+  \addlinespace[2pt]
+  Entri tidak ada di \code{.bib} & Tambahkan entrinya. \\
+  \addlinespace[2pt]
+  Biber belum jalan & \code{./latex.sh clean tes} lalu build ulang. \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+Cek log Biber kalau masih bermasalah:
+
+\begin{terminal}
+\begin{lstlisting}[style=shell]
+$ grep -i "warning\|error" tes/build/main.blg
+$ grep -i "undefined citation" tes/build/main.log
+\end{lstlisting}
+\end{terminal}
+
+\section{PDF tidak berubah setelah diedit}
+
+Tiga penyebab umum:
+
+\begin{enumerate}
+  \item Kamu mengedit file yang berbeda dari yang di-\code{input} di
+        \code{main.tex}. Periksa urutannya.
+  \item Compile gagal diam-diam karena ada error sebelumnya. Cek
+        keluaran terminal.
+  \item File di \code{build/} sudah usang. Jalankan
+        \code{./latex.sh clean tes} lalu build ulang.
+\end{enumerate}
+
+\section{Compile berhenti dengan \texttt{halt-on-error}}
+
+\code{latex.sh} sengaja berhenti pada error pertama. Ini disengaja: satu
+error asli sering memicu puluhan error palsu. Setelah memperbaiki error
+pertama, compile ulang; biasanya sisanya hilang sendiri.
+
+\begin{note}
+  \bhead{muted}{\faIcon{info-circle}\enspace Ingin melihat semua error?}
+  Jalankan \code{./latex.sh shell tes}, lalu di dalam container
+  ketik \code{latexmk -pdf -interaction=nonstopmode main.tex}.
+  Ini melanjutkan walau ada error, berguna untuk memetakan masalah
+  berlapis.
+\end{note}
+
+\section{Peringatan vs error}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}L{3.4cm} X@{}}
+  \toprule
+  \rowcolor{accentlight}
+  \textbf{Jenis} & \textbf{Perlu ditindak?} \\
+  \midrule
+  \code{Overfull \textbackslash hbox} & Kadang. Tabel atau URL terlalu lebar. Bisa dirapikan, tapi PDF tetap jadi. \\
+  \addlinespace[2pt]
+  \code{Underfull \textbackslash hbox} & Jarang. Hanya soal kerapian spasi. \\
+  \addlinespace[2pt]
+  \code{Font shape ... not available} & Tidak. LaTeX mengganti dengan font terdekat. \\
+  \addlinespace[2pt]
+  \code{LaTeX Error} & Ya, wajib. Compile berhenti. \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Daftar periksa saat panik}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}C{0.9cm} X@{}}
+  \toprule
+  \rowcolor{accentlight}
+  \textbf{No} & \textbf{Langkah} \\
+  \midrule
+  1 & Baca baris pertama error, catat file dan nomor barisnya. \\
+  \addlinespace[2pt]
+  2 & Buka file itu, periksa baris tersebut dan sekitarnya. \\
+  \addlinespace[2pt]
+  3 & Cek kurung kurawal dan \code{\textbackslash begin/end}. \\
+  \addlinespace[2pt]
+  4 & Perbaiki satu hal, compile lagi. \\
+  \addlinespace[2pt]
+  5 & Kalau macet, \code{clean} lalu build dari bersih. \\
+  \addlinespace[2pt]
+  6 & Kalau masih macet, kirim isi \code{build/main.log} ke AI. \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{warn}
+  \bhead{warm}{\faIcon{exclamation-triangle}\enspace Jangan kirim seluruh proyek ke AI}
+  Untuk error, cukup kirim 30 baris pertama log dan isi file yang
+  disebut. Lebih cepat, lebih akurat, dan tidak membocorkan seluruh
+  isi dokumen.
+\end{warn}
+
+\begin{tldr}
+  \bhead{accent}{\faIcon{bolt}\enspace Intinya}
+  Error pertama adalah error asli. Perbaiki satu, compile ulang.
+  Kalau bingung, bersihkan lalu bangun dari nol.
+\end{tldr}

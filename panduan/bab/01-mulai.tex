@@ -1,0 +1,131 @@
+% =====================================================================
+\chapter{Mulai dari Sini}
+% =====================================================================
+
+\begin{tldr}
+  \bhead{accent}{\faIcon{bolt}\enspace TL;DR}
+  Semua sudah terpasang. Buka terminal, masuk ke folder
+  \code{\textasciitilde/Documents/latex}, lalu jalankan:
+  \begin{terminal}
+    \begin{lstlisting}[style=shell]
+$ ./latex.sh build tes
+$ ./latex.sh open tes
+    \end{lstlisting}
+  \end{terminal}
+  PDF hasilnya otomatis disalin ke
+  \code{output/tes/tes-<tanggal>-v1.pdf} lengkap dengan pintasan
+  \code{output/tes/latest.pdf}. Tidak perlu memasang TeX Live; cukup
+  Podman atau Docker. Setelah image diunduh, compile bisa offline.
+\end{tldr}
+
+\section{Apa yang sudah disiapkan}
+
+Folder ini bukan template mentah yang harus kamu utak-atik dulu. Semua
+komponen yang dibutuhkan untuk mencetak PDF sudah terpasang
+dan sudah diuji.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}L{4.2cm} L{2.7cm} X@{}}
+  \toprule
+  \rowcolor{accentlight}
+  \textbf{Komponen} & \textbf{Status} & \textbf{Keterangan} \\
+  \midrule
+  Podman / Docker & siap & Mesin container; skrip memilih yang tersedia otomatis. \\
+  \addlinespace[2pt]
+  Image TeX Live & siap & TeX Live 2026 \textbf{lengkap}: semua paket LaTeX tersedia. \\
+  \addlinespace[2pt]
+  \code{latex.sh} & siap & Satu skrip untuk build, buka PDF, buat proyek baru, cek sistem. \\
+  \addlinespace[2pt]
+  \code{Makefile} & siap & Pintasan: \code{make}, \code{make watch}, \code{make outputs}, dan lainnya. \\
+  \addlinespace[2pt]
+  Folder \code{output/} & otomatis & Arsip PDF terpusat per proyek, bertanggal, berversi, plus \code{latest.pdf}. \\
+  \addlinespace[2pt]
+  Template \code{tes/} & siap & Contoh dokumen lengkap sebagai dasar proyek baru. \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{note}
+  \bhead{muted}{\faIcon{info-circle}\enspace Kenapa disebut ``terima jadi''}
+  Compiler LaTeX tidak dipasang ke sistem operasimu. Ia hidup di dalam
+  image container. Artinya sistemmu tetap bersih, dan tidak ada paket
+  yang bisa rusak karena update sistem.
+\end{note}
+
+\section{Peta folder}
+
+Struktur di bawah ini adalah yang paling sering kamu lihat. Jangan
+dihafal; cukup tahu di mana mencari.
+
+\begin{codebox}
+\begin{lstlisting}[style=tree]
+~/Documents/latex/
++-- latex.sh          perintah utama (build, open, watch, outputs, ...)
++-- Makefile          pintasan: make, make watch, make outputs, ...
++-- README.md         ringkasan teks dari panduan ini
++-- output/           arsip PDF hasil build (terpusat & berversi)
+|   +-- panduan/
+|   |   +-- latest.pdf -> panduan-06-Desember-2026-v1.pdf
+|   |   `-- panduan-06-Desember-2026-v1.pdf
+|   `-- tes/
+|       +-- latest.pdf -> tes-06-Desember-2026-v1.pdf
+|       `-- tes-06-Desember-2026-v1.pdf
++-- panduan/          sumber LaTeX panduan ini
+`-- tes/              template dokumen dasar
+    +-- main.tex      urutan halaman
+    +-- config/       format (preamble) & data (metadata)
+    +-- frontmatter/  sampul, ringkasan, daftar isi
+    +-- chapters/     isi per bab
+    +-- backmatter/   daftar pustaka & lampiran
+    +-- images/       gambar
+    `-- build/        file sementara compiler (boleh dihapus kapan saja)
+\end{lstlisting}
+\end{codebox}
+
+\section{Compile pertama}
+
+\begin{terminal}
+\begin{lstlisting}[style=shell]
+$ cd ~/Documents/latex
+$ ./latex.sh build tes
+\end{lstlisting}
+\end{terminal}
+
+Saat pertama kali dijalankan, container engine memuat image TeX Live yang besarnya
+beberapa gigabyte. Ini hanya terjadi sekali. Setelah image ada di disk,
+compile berikutnya selesai dalam hitungan detik dan tidak butuh
+internet.
+
+\begin{warn}
+  \bhead{warm}{\faIcon{exclamation-triangle}\enspace Jangan compile dengan klik dua kali}
+  File \code{.tex} bukan dokumen yang bisa dibuka langsung. Ia harus
+  di-compile dulu. Kalau kamu membukanya dengan editor, yang terlihat
+  hanya teks dan perintah mentah.
+\end{warn}
+
+\section{Hasil dan cara membukanya}
+
+\begin{terminal}
+\begin{lstlisting}[style=shell]
+$ ./latex.sh open tes      # membuka output/tes/latest.pdf
+$ ./latex.sh outputs       # melihat semua PDF di folder output/
+$ make                     # sama dengan ./latex.sh build tes
+$ make watch               # compile ulang tiap kali file disimpan
+\end{lstlisting}
+\end{terminal}
+
+Proses kompilasi memisahkan dua lokasi agar folder proyek tetap bersih.
+Folder \code{<proyek>/build/} hanya menyimpan file sementara compiler
+(\code{.aux}, \code{.log}, \code{main.pdf}) dan aman dihapus lewat
+\code{./latex.sh clean}. Sementara itu, PDF final otomatis disalin ke
+\code{output/<proyek>/} dengan nama bertanggal dan berversi, disertai
+tautan \code{latest.pdf} yang selalu menunjuk ke build terakhir.
+
+\begin{tldr}
+  \bhead{accent}{\faIcon{bolt}\enspace Intinya}
+  \begin{enumerate}[topsep=2pt]
+    \item \code{./latex.sh build tes} untuk mencetak PDF ke \code{output/tes/}.
+    \item \code{./latex.sh open tes} untuk membuka \code{latest.pdf}.
+    \item Edit file di folder proyek, bukan di \code{build/} atau \code{output/}.
+  \end{enumerate}
+\end{tldr}

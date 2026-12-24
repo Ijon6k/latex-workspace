@@ -1,0 +1,17 @@
+{
+  "folders": [
+    {
+      "name": "LaTeX Workspace (Root)",
+      "path": "."
+    },
+    {
+      "name": "Proyek Contoh (ganti dengan folder proyekmu di projects/)",
+      "path": "projects/laporan"
+    }
+  ],
+  "settings": {
+    "files.exclude": {
+      "**/build": true
+    }
+  }
+}

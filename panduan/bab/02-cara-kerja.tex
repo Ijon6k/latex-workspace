@@ -1,0 +1,128 @@
+% =====================================================================
+\chapter{Cara Kerja LaTeX}
+% =====================================================================
+
+\begin{tldr}
+  \bhead{accent}{\faIcon{bolt}\enspace TL;DR}
+  LaTeX bukan Word. Kamu menulis teks plus perintah di file \code{.tex},
+  lalu sebuah compiler mengubahnya menjadi PDF. Karena daftar isi dan
+  nomor halaman baru diketahui setelah halaman disusun, compiler harus
+  berjalan beberapa kali. Semua itu diurus otomatis oleh
+  \code{latexmk}, jadi kamu cukup menekan satu perintah.
+\end{tldr}
+
+\section{Dari teks menjadi PDF}
+
+Alur lengkapnya seperti ini. Perhatikan bahwa PDF tidak langsung jadi
+pada percobaan pertama.
+
+\begin{center}
+\begin{tikzpicture}[node distance=3mm]
+  % baris utama
+  \node[stagehot, text width=2.55cm] (a) {\code{main.tex}\\{\scriptsize sumber tulisan}};
+  \node[stage, text width=2.55cm, right=of a] (b) {\code{pdflatex}\\{\scriptsize pass 1}};
+  \node[stage, text width=2.3cm, right=of b] (c) {\code{biber}\\{\scriptsize daftar pustaka}};
+  \node[stage, text width=2.55cm, right=of c] (d) {\code{pdflatex}\\{\scriptsize pass 2--3}};
+  \node[stagehot, text width=2.2cm, right=of d] (e) {\code{main.pdf}\\{\scriptsize hasil final}};
+
+  \draw[flow] (a) -- (b);
+  \draw[flow] (b) -- (c);
+  \draw[flow] (c) -- (d);
+  \draw[flow] (d) -- (e);
+
+  % file bantu di bawah
+  \node[tag, below=5mm of b] (f1) {.aux\enspace .toc\\ .lof\enspace .lot};
+  \node[tag, below=5mm of c] (f2) {.bbl};
+  \node[tag, below=5mm of d] (f3) {nomor halaman\\ \& sitasi benar};
+
+  \draw[flowdash] (f1) -- (b);
+  \draw[flowdash] (f2) -- (c);
+  \draw[flowdash] (f3) -- (d);
+
+  % penanda satu paket
+  \begin{scope}[on background layer]
+    \node[draw=accent!35, dashed, rounded corners=4pt, inner sep=8pt,
+          fit=(b)(c)(d)(f1)(f2)(f3)] (grp) {};
+  \end{scope}
+  \node[badge, anchor=north west] at ([xshift=6pt,yshift=2pt]grp.north west)
+    {satu perintah: latexmk};
+\end{tikzpicture}
+\end{center}
+
+\section{Bagaimana satu halaman ``tahu'' nomor halamannya}
+
+Ini pertanyaan yang paling sering muncul. Jawabannya: ia tidak tahu
+pada pass pertama, lalu diberi tahu lewat file bantu.
+
+\begin{enumerate}
+  \item \textbf{Pass 1.} \code{pdflatex} membaca \code{main.tex},
+        menyusun halaman, dan mencatat posisi setiap bab, gambar, serta
+        tabel ke file \code{.aux}, \code{.toc}, \code{.lof}, \code{.lot}.
+        Di tahap ini daftar isi masih kosong atau salah.
+  \item \textbf{Biber.} Membaca database referensi \code{.bib} dan
+        menghasilkan \code{.bbl}, yaitu daftar pustaka yang sudah
+        diformat. Tanpa langkah ini, sitasi tampil sebagai tanda tanya.
+  \item \textbf{Pass 2 dan 3.} \code{pdflatex} membaca kembali file
+        bantu tadi, sehingga nomor halaman, daftar isi, dan sitasi
+        menjadi benar. Pass ketiga memastikan semuanya sudah stabil.
+\end{enumerate}
+
+\begin{note}
+  \bhead{muted}{\faIcon{info-circle}\enspace Kalau compile manual}
+  Kamu akan melihat pesan \emph{``Rerun to get cross-references
+  right''}. Itu bukan error; itu permintaan untuk menjalankan compiler
+  sekali lagi. \code{latexmk} mendeteksi ini sendiri dan mengulang
+  sampai hasilnya stabil.
+\end{note}
+
+\section{File bantu: apa fungsinya}
+
+Semua file di bawah ini dibuat otomatis. Kamu tidak perlu menulisnya,
+dan boleh menghapusnya kapan saja.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}L{3.1cm} X@{}}
+  \toprule
+  \rowcolor{accentlight}
+  \textbf{File} & \textbf{Isi dan fungsi} \\
+  \midrule
+  \code{.aux} & Catatan label, nomor halaman, dan rujukan silang antar bagian. \\
+  \addlinespace[2pt]
+  \code{.toc} & Daftar isi yang sudah dihitung. Dibaca ulang pada pass berikutnya. \\
+  \addlinespace[2pt]
+  \code{.lof} & Daftar gambar (\emph{list of figures}). \\
+  \addlinespace[2pt]
+  \code{.lot} & Daftar tabel (\emph{list of tables}). \\
+  \addlinespace[2pt]
+  \code{.bbl} & Daftar pustaka hasil olahan Biber dari file \code{.bib}. \\
+  \addlinespace[2pt]
+  \code{.log} & Catatan lengkap proses compile. Di sinilah pesan error yang sebenarnya berada. \\
+  \addlinespace[2pt]
+  \code{.synctex.gz} & Peta antara baris kode dan posisi di PDF. Berguna untuk lompat bolak-balik di editor. \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Kenapa hasilnya bisa berbeda dari yang kamu bayangkan}
+
+LaTeX mengatur tata letak sendiri. Kamu menulis \emph{apa} isinya, bukan
+\emph{di mana} letaknya. Beberapa akibat yang wajar:
+
+\begin{itemize}
+  \item Gambar bisa berpindah halaman kalau ruangnya tidak cukup.
+        Pakai \code{[H]} kalau ingin gambar tetap di tempatnya.
+  \item Spasi antar kata bisa sedikit melebar agar paragraf rata kanan
+        kiri. Ini normal dan justru terlihat rapi saat dicetak.
+  \item Satu bab bisa dimulai di halaman baru, sehingga kadang ada
+        sisa ruang kosong di halaman sebelumnya. Ini disengaja.
+\end{itemize}
+
+\begin{tldr}
+  \bhead{accent}{\faIcon{bolt}\enspace Intinya}
+  \begin{itemize}[topsep=2pt]
+    \item \code{.tex} adalah sumber; PDF adalah hasil.
+    \item Compile berlapis itu normal: pass 1 mencatat, pass 2--3 membaca.
+    \item \code{latexmk} yang mengurus semua lapisan tersebut.
+    \item Folder \code{build/} hanya berisi hasil sementara, aman dihapus.
+  \end{itemize}
+\end{tldr}

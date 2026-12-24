@@ -1,0 +1,265 @@
+% =====================================================================
+\chapter{Container: Mesin di Balik Layar}
+% =====================================================================
+
+\begin{tldr}
+  \bhead{accent}{\faIcon{bolt}\enspace TL;DR}
+  Kamu tidak perlu memahami container untuk memakai panduan ini. Tapi
+  lima menit membacanya akan menyelamatkanmu saat muncul error aneh.
+  Intinya: TeX Live hidup di dalam sebuah ``kotak'' (container) yang
+  dipinjamkan sebentar setiap kali compile, lalu dibuang. Sistemmu tidak
+  pernah tersentuh.
+\end{tldr}
+
+\section{Kenapa pakai container}
+
+Memasang TeX Live langsung ke sistem berarti mengunduh sekitar enam
+gigabyte paket dan mencampurnya dengan sistem operasi. Jika satu paket
+bentrok dengan versi sistem, masalahnya bisa menyebar ke mana-mana.
+Kalau hanya butuh mencetak PDF, itu tidak sepadan.
+
+Container menyelesaikan ini dengan satu ide: bawa seluruh lingkungan
+LaTeX di dalam satu paket tertutup.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}L{3.6cm} X@{}}
+  \toprule
+  \rowcolor{accentlight}
+  \textbf{Aspek} & \textbf{Pasang langsung vs container} \\
+  \midrule
+  Instalasi & Langsung: unduh 6 GB dan pasang ke sistem. Container: image ditarik sekali, sistem tetap bersih. \\
+  \addlinespace[2pt]
+  Bentrok paket & Langsung: mungkin. Container: tidak, karena terisolasi. \\
+  \addlinespace[2pt]
+  Update & Langsung: bisa merusak setup lain. Container: cukup tarik image baru. \\
+  \addlinespace[2pt]
+  Pindah komputer & Langsung: ulangi semua. Container: cukup punya Podman atau Docker dan internet sekali. \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Image dan container}
+
+Dua istilah ini paling sering tertukar. Bedanya mirip resep dan masakan.
+
+\begin{center}
+\begin{tikzpicture}[node distance=8mm]
+  \node[panel, text width=5.5cm, minimum height=3.0cm, align=left,
+        inner sep=10pt] (img) {};
+  \node[panelname, anchor=north west] at ([xshift=9pt,yshift=-8pt]img.north west)
+    {Image (resep)};
+  \node[align=left, text width=4.9cm, anchor=north west, font=\small]
+    at ([xshift=9pt,yshift=-1.05cm]img.north west)
+    {Paket mati berisi TeX Live lengkap.\\[2pt]
+     {\footnotesize\color{muted}Disimpan di disk, tidak berjalan.}};
+
+  \node[panel, text width=5.5cm, minimum height=3.0cm, align=left,
+        inner sep=10pt, right=1.4cm of img] (con) {};
+  \node[panelname, anchor=north west] at ([xshift=9pt,yshift=-8pt]con.north west)
+    {Container (masakan)};
+  \node[align=left, text width=4.9cm, anchor=north west, font=\small]
+    at ([xshift=9pt,yshift=-1.05cm]con.north west)
+    {Image yang sedang dijalankan.\\[2pt]
+     {\footnotesize\color{muted}Sekali pakai: dibuat, dipakai, dihapus.}};
+
+  \draw[flow] ([yshift=4mm]img.east) -- node[above, font=\sffamily\scriptsize\color{muted}]{jalankan} ([yshift=4mm]con.west);
+  \draw[flowdash] ([yshift=-4mm]con.west) -- node[below, font=\sffamily\scriptsize\color{muted}]{dibuang otomatis} ([yshift=-4mm]img.east);
+\end{tikzpicture}
+\end{center}
+
+Setiap kali kamu compile, Podman atau Docker membuat container baru dari image
+\code{texlive/texlive}, menjalankan \code{latexmk} di dalamnya, lalu
+menghapus container itu. Tidak ada proses yang tertinggal dan berjalan
+di latar belakang.
+
+\section{Perintah yang sebenarnya dijalankan}
+
+\code{latex.sh} pada dasarnya membungkus satu perintah panjang berikut
+(contoh memakai Podman; di Docker, ganti kata \code{podman} menjadi
+\code{docker}). Kamu tidak perlu mengetiknya, tapi ada baiknya tahu
+isinya.
+
+\begin{codebox}
+\begin{lstlisting}[style=tree]
+podman run --rm \
+  --security-opt label=disable \
+  -e HOME=/tmp \
+  -e TEXMFVAR=/tmp/texmf-var \
+  -v "$HOME/Documents/latex/laporan-lab":/work \
+  -w /work \
+  docker.io/texlive/texlive:latest \
+  latexmk -pdf -interaction=nonstopmode -halt-on-error \
+          -file-line-error -synctex=1 -outdir=build main.tex
+\end{lstlisting}
+\end{codebox}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}L{6.0cm} X@{}}
+  \toprule
+  \rowcolor{accentlight}
+  \textbf{Bagian} & \textbf{Fungsi} \\
+  \midrule
+  \code{-{}-rm} & Hapus container otomatis setelah selesai. \\
+  \addlinespace[2pt]
+  \code{-{}-security-opt label=disable} & Izinkan container membaca folder di sistem SELinux. \\
+  \addlinespace[2pt]
+  \code{-e HOME=/tmp} & Beri ``rumah'' sementara untuk cache font. \\
+  \addlinespace[2pt]
+  \code{-v .../laporan-lab:/work} & Sambungkan folder proyek ke dalam container. \\
+  \addlinespace[2pt]
+  \code{-w /work} & Mulai bekerja di folder itu. \\
+  \addlinespace[2pt]
+  \code{-outdir=build} & Taruh hasil compile di subfolder \code{build/}. \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Alur kerja skrip dan container}
+
+Diagram berikut menunjukkan bagaimana \code{latex.sh} menjembatani
+komputer host dengan container, mulai dari perintah di terminal
+sampai arsip PDF muncul di \code{output/}.
+
+\begin{center}
+\begin{tikzpicture}[node distance=5mm and 6mm]
+  % Baris atas: Host -> Container -> Output
+  \node[stage, text width=3.5cm] (cmd)
+    {\textbf{1. Terminal (Host)}\\{\scriptsize\code{./latex.sh build <p>}}};
+  \node[stage, text width=3.8cm, right=of cmd] (pod)
+    {\textbf{2. Container engine}\\{\scriptsize mount \code{<p>} ke \code{/work}}};
+  \node[stagehot, text width=3.5cm, right=of pod] (tex)
+    {\textbf{3. \code{latexmk} compile}\\{\scriptsize hasil ke \code{build/main.pdf}}};
+
+  % Baris bawah: hapus container -> publish output -> latest
+  \node[stage, text width=3.5cm, below=9mm of tex] (rm)
+    {\textbf{4. Container dihapus}\\{\scriptsize otomatis oleh \code{-{}-rm}}};
+  \node[stagehot, text width=3.8cm, left=of rm] (pub)
+    {\textbf{5. Arsip \code{output/<p>/}}\\{\scriptsize nama tanggal+versi / custom}};
+  \node[stage, text width=3.5cm, left=of pub] (lat)
+    {\textbf{6. Update \code{latest.pdf}}\\{\scriptsize symlink ke PDF terbaru}};
+
+  \draw[flow] (cmd) -- (pod);
+  \draw[flow] (pod) -- (tex);
+  \draw[flow] (tex) -- (rm);
+  \draw[flow] (rm) -- (pub);
+  \draw[flow] (pub) -- (lat);
+\end{tikzpicture}
+\end{center}
+
+Secara singkat, container hanya bertugas menjalankan compiler
+(\code{pdflatex}/\code{biber} via \code{latexmk}). Semua urusan
+penamaan file bertanggal, kenaikan versi (\code{v1}, \code{v2},
+\code{v3}), nama custom (\code{-{}-name}), dan pembaruan tautan
+\code{latest.pdf} dikerjakan oleh \code{latex.sh} di sisi host setelah
+container selesai dan dihapus.
+
+\section{Apakah container LaTeX berat?}
+
+Banyak yang mengira container LaTeX membebani laptop. Faktanya, beban
+hanya terasa di ruang disk, bukan di performa harian.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}L{3.4cm} L{3.6cm} X@{}}
+  \toprule
+  \rowcolor{accentlight}
+  \textbf{Sumber daya} & \textbf{Beban} & \textbf{Penjelasan} \\
+  \midrule
+  Ruang disk & $\pm$ 5,6--6 GB & Sekali simpan untuk image TeX Live penuh (semua paket dan font). \\
+  \addlinespace[2pt]
+  RAM (diam) & 0 MB & Tidak ada container yang berjalan di latar belakang. \\
+  \addlinespace[2pt]
+  RAM \& CPU (build) & Ringan & Hanya aktif beberapa detik saat compile, lalu langsung berhenti. \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Perlukah file Compose?}
+
+Untuk alur kerja ini, file \code{compose.yml} \textbf{tidak wajib}.
+Compose dirancang untuk layanan yang berjalan terus-menerus (seperti web
+server dan basis data), sedangkan compiler LaTeX maupun generator diagram
+(\textbf{D2} dan \textbf{Mermaid CLI}) bersifat sekali jalan
+(\emph{ephemeral}) lalu langsung dibuang oleh \code{-{}-rm}.
+
+Karena itu, seluruh setup dikelola melalui skrip (\code{latex.sh} dan
+\code{diagram.sh}) beserta satu \code{containers/d2.Containerfile} ringan
+berbasis Alpine untuk D2. Jika suatu hari image terhapus atau kamu pindah
+ke komputer baru yang hanya memiliki Podman atau Docker, cukup jalankan:
+
+\begin{terminal}
+\begin{lstlisting}[style=shell]
+$ ./latex.sh pull               # unduh image TeX Live
+$ ./diagram.sh setup            # build image D2 lokal + pull Mermaid CLI
+$ make doctor                   # pastikan ketiganya siap dipakai
+\end{lstlisting}
+\end{terminal}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}L{2.2cm} L{6.2cm} X@{}}
+  \toprule
+  \rowcolor{accentlight}
+  \textbf{Alat} & \textbf{Image container} & \textbf{Peran} \\
+  \midrule
+  LaTeX & \code{docker.io/texlive/texlive:latest} & Compile \code{.tex} + \code{.bib} menjadi PDF. \\
+  \addlinespace[2pt]
+  D2 & \code{localhost/latex-d2:latest} & Render diagram \code{.d2} (arsitektur bersarang, opsi \code{-{}-sketch}) ke PNG/PDF via \code{rsvg-convert}. \\
+  \addlinespace[2pt]
+  Mermaid CLI & \code{docker.io/minlag/mermaid-cli:latest} & Render diagram \code{.mmd} (flowchart, sequence, opsi \code{handDrawn}) ke PNG resolusi tinggi. \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Cara kerja di Podman dan Docker}
+
+Skrip mendukung keduanya. Engine dipilih otomatis: Podman kalau ada,
+kalau tidak Docker. Kamu bisa memaksa pilihan lewat variabel
+\code{CONTAINER\_ENGINE}, misalnya \code{CONTAINER\_ENGINE=docker}.
+
+\subsection{Podman dan Docker}
+
+Di Podman, container berjalan \emph{rootless} tanpa daemon, sehingga user
+\code{root} di dalam container dipetakan ke user aktif di sistemmu. File
+hasil compile tetap milikmu. Untuk Mermaid CLI yang berjalan sebagai UID
+1001 di dalam image, skrip memakai \code{--userns=keep-id:uid=1001,gid=1001}.
+
+Di Docker, container berjalan lewat daemon sebagai root. Karena itu skrip
+menjalankannya dengan UID dan GID user host serta \code{HOME=/tmp}, supaya
+file hasil build dan PNG tetap milik user host, bukan root.
+
+\begin{warn}
+  \bhead{warm}{\faIcon{exclamation-triangle}\enspace Jangan menjalankan container manual}
+  Skrip sudah mengatur user, mount, dan izin file untuk kedua engine.
+  Jalankan lewat \code{./latex.sh} dan \code{./diagram.sh}, bukan
+  \code{podman run} atau \code{docker run} manual.
+\end{warn}
+
+\section{Perintah container yang berguna}
+
+Kalau penasaran atau butuh membersihkan ruang disk.
+
+\begin{terminal}
+\begin{lstlisting}[style=shell]
+$ ./latex.sh doctor                  # cek engine, image, sisa disk
+$ ./latex.sh pull                    # tarik/update image TeX Live
+$ podman images                      # daftar image yang ada
+$ podman rmi texlive/texlive:latest  # hapus image (hemat ~6 GB)
+\end{lstlisting}
+\end{terminal}
+
+\begin{note}
+  \bhead{muted}{\faIcon{info-circle}\enspace Offline}
+  Setelah image pernah ditarik, compile sepenuhnya offline. Container
+  engine tidak menghubungi internet lagi kecuali kamu menjalankan
+  \code{pull}.
+\end{note}
+
+\begin{tldr}
+  \bhead{accent}{\faIcon{bolt}\enspace Intinya}
+  \begin{itemize}[topsep=2pt]
+    \item Image = paket TeX Live yang tersimpan; container = sesi
+          sekali pakai.
+    \item Sistemmu tidak pernah diubah; semua terjadi di dalam container.
+    \item Jalankan lewat skrip; pengaturan \code{--user} sudah diurus untuk Podman maupun Docker.
+  \end{itemize}
+\end{tldr}

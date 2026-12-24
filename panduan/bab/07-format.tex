@@ -1,0 +1,263 @@
+% =====================================================================
+\chapter{Mengubah Format Dokumen}
+% =====================================================================
+
+\begin{tldr}
+  \bhead{accent}{\faIcon{bolt}\enspace TL;DR}
+  Ada dua file yang mengatur segalanya. \code{config/metadata.tex}
+  untuk data dokumen (judul, penulis, instansi). \code{config/preamble.tex}
+  untuk tampilan (margin, font, spasi, header, format daftar pustaka).
+  Ubah di sana, jangan di file bab.
+\end{tldr}
+
+\section{Pembagian tugas yang jelas}
+
+Kesalahan pemula yang paling sering: mengubah margin di file bab,
+mengubah nama di setiap halaman. Di template ini, tugasnya sudah
+dipisah rapi.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}L{5.4cm} L{4.0cm} X@{}}
+  \toprule
+  \rowcolor{accentlight}
+  \textbf{Ingin mengubah} & \textbf{File} & \textbf{Perintah kunci} \\
+  \midrule
+  Judul dokumen & \code{metadata.tex} & \code{\textbackslash judul} \\
+  \addlinespace[1pt]
+  Nama, instansi & \code{metadata.tex} & \code{\textbackslash penulis}, \code{\textbackslash instansi} \\
+  \addlinespace[1pt]
+  Tahun, kota & \code{metadata.tex} & \code{\textbackslash tahun}, \code{\textbackslash kota} \\
+  \addlinespace[1pt]
+  Margin halaman & \code{preamble.tex} & \code{\textbackslash geometry\{...\}} \\
+  \addlinespace[1pt]
+  Font & \code{preamble.tex} & \code{\textbackslash usepackage\{newtxtext\}} \\
+  \addlinespace[1pt]
+  Spasi baris & \code{preamble.tex} & \code{\textbackslash onehalfspacing} \\
+  \addlinespace[1pt]
+  Nomor halaman & \code{preamble.tex} & \code{\textbackslash fancypagestyle\{dokumen\}} \\
+  \addlinespace[1pt]
+  Gaya daftar pustaka & \code{preamble.tex} & \code{style=apa} \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Data dokumen}
+
+Semua identitas ada di satu tempat. Ini isi file
+\code{config/metadata.tex} yang paling sering disentuh:
+
+\begin{codebox}
+\begin{lstlisting}[style=latex]
+\newcommand{\penulis}{Raka Pratama Wijaya}
+\newcommand{\instansi}{PT Cakrawala Nusantara}
+\newcommand{\divisi}{Divisi Riset dan Pengembangan}
+\newcommand{\kota}{Yogyakarta}
+\newcommand{\tahun}{2026}
+
+\newcommand{\judul}{KLASIFIKASI SENTIMEN ULASAN PENGGUNA
+  APLIKASI \textit{E-COMMERCE} MENGGUNAKAN METODE
+  \textit{NAIVE BAYES}}
+
+\end{lstlisting}
+\end{codebox}
+
+\begin{note}
+  \bhead{muted}{\faIcon{info-circle}\enspace Satu kali ubah, di mana-mana}
+  Perhatikan tidak ada satu pun halaman yang menulis namamu manual.
+  Semuanya memanggil \code{\textbackslash penulis}. Jadi mengubah nama
+  di \code{metadata.tex} akan memperbarui sampul, ringkasan,
+  dan identitas di seluruh dokumen sekaligus.
+\end{note}
+
+\section{Margin dan ukuran halaman}
+
+Banyak pedoman dokumen resmi meminta margin 4 cm di kiri dan
+3 cm di sisi lain. Itu sudah menjadi bawaan.
+
+\begin{codebox}
+\begin{lstlisting}[style=latex]
+\usepackage[
+  a4paper,
+  left=4cm, right=3cm,
+  top=4cm, bottom=3cm,
+  headheight=15pt, headsep=0.8cm, footskip=1.1cm
+]{geometry}
+\end{lstlisting}
+\end{codebox}
+
+Kiri dibuat lebih lebar untuk ruang jilid. Kalau ada pedoman lain,
+cukup ubah empat angka itu.
+
+\section{Font dan spasi}
+
+Times New Roman dipakai lewat paket \code{newtxtext}, yang merupakan
+versi Times berkualitas tinggi dengan dukungan matematika.
+
+\begin{codebox}
+\begin{lstlisting}[style=latex]
+\usepackage{newtxtext,newtxmath}   % font Times
+\usepackage{setspace}
+\onehalfspacing                    % spasi 1,5
+\setlength{\parindent}{1.27cm}     % indentasi awal paragraf
+\end{lstlisting}
+\end{codebox}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}L{4.4cm} X@{}}
+  \toprule
+  \rowcolor{accentlight}
+  \textbf{Perintah} & \textbf{Spasi} \\
+  \midrule
+  \code{\textbackslash singlespacing} & 1,0 \\
+  \addlinespace[1pt]
+  \code{\textbackslash onehalfspacing} & 1,5 (bawaan dokumen ini) \\
+  \addlinespace[1pt]
+  \code{\textbackslash doublespacing} & 2,0 \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Nomor bab dan nomor gambar}
+
+Ada satu trik yang sering membingungkan: bab memakai angka Romawi
+(``BAB I''), tetapi gambar dan tabel tetap memakai angka Arab per bab
+(``Gambar 2.1''). Ini diatur dengan mengganti definisi nomornya.
+
+\begin{codebox}
+\begin{lstlisting}[style=latex]
+\renewcommand{\thechapter}{\Roman{chapter}}     % BAB I, BAB II
+\renewcommand{\thesection}{\arabic{chapter}.\arabic{section}}
+\renewcommand{\thefigure}{\arabic{chapter}.\arabic{figure}}
+\renewcommand{\thetable}{\arabic{chapter}.\arabic{table}}
+\end{lstlisting}
+\end{codebox}
+
+Jangan diubah kecuali ada pedoman khusus. Kalau diubah,
+pastikan seluruh penomoran tetap konsisten.
+
+\section{Header dan nomor halaman}
+
+Dokumen umumnya memakai dua gaya: nomor di kanan atas untuk halaman
+isi, dan nomor di tengah bawah untuk halaman pembuka bab.
+
+\begin{codebox}
+\begin{lstlisting}[style=latex]
+\usepackage{fancyhdr}
+\fancypagestyle{dokumen}{%
+  \fancyhf{}%
+  \fancyhead[R]{\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+}
+\end{lstlisting}
+\end{codebox}
+
+Bagian awal memakai angka Romawi (i, ii, iii), bagian isi memakai angka
+Arab (1, 2, 3). Peralihan ini terjadi sekali, di \code{main.tex}:
+
+\begin{codebox}
+\begin{lstlisting}[style=latex]
+\pagenumbering{roman}   % bagian awal
+...
+\clearpage
+\pagenumbering{arabic}  % mulai BAB I
+\end{lstlisting}
+\end{codebox}
+
+\section{Daftar pustaka gaya APA}
+
+Format APA 7 sudah aktif. Untuk pindah ke gaya lain, cukup ganti satu
+kata.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}L{3.2cm} X@{}}
+  \toprule
+  \rowcolor{accentlight}
+  \textbf{Gaya} & \textbf{Tulis} \\
+  \midrule
+  APA 7 & \code{style=apa} (dipakai di sini) \\
+  \addlinespace[1pt]
+  IEEE & \code{style=ieee} \\
+  \addlinespace[1pt]
+  Chicago & \code{style=chicago-authoryear} \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{warn}
+  \bhead{warm}{\faIcon{exclamation-triangle}\enspace Ganti gaya, compile ulang dari bersih}
+  Setelah mengubah gaya daftar pustaka, jalankan
+  \code{./latex.sh clean tes} lalu build lagi. Tanpa itu, sisa format
+  lama bisa tertinggal dan hasilnya aneh.
+\end{warn}
+
+\section{Menambah halaman khusus}
+
+Kalau butuh halaman tambahan (misalnya halaman motto atau
+ringkasan), buat file baru di \code{frontmatter/} lalu panggil di
+\code{main.tex}.
+
+\begin{codebox}
+\begin{lstlisting}[style=latex]
+% frontmatter/10-motto.tex
+\chapter*{MOTTO}
+\addcontentsline{toc}{chapter}{MOTTO}
+\begin{center}
+  \textit{Ilmu tanpa amal bagaikan pohon tanpa buah.}
+\end{center}
+\end{lstlisting}
+\end{codebox}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}L{6.0cm} X@{}}
+  \toprule
+  \rowcolor{accentlight}
+  \textbf{Pola} & \textbf{Fungsi} \\
+  \midrule
+  \code{\textbackslash chapter\{...\}} & Bab bernomor. \\
+  \addlinespace[1pt]
+  \code{\textbackslash addcontentsline} & Tetap muncul di daftar isi. \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Format yang sering diminta}
+
+Kalau ada permintaan perubahan format, pakai peta cepat ini.
+Semua pengaturan ada di \code{config/preamble.tex}, kecuali data diri.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}L{5.2cm} L{3.4cm} X@{}}
+  \toprule
+  \rowcolor{accentlight}
+  \textbf{Permintaan} & \textbf{Di mana} & \textbf{Perintah} \\
+  \midrule
+  Spasi jadi 2 & preamble & \code{\textbackslash doublespacing} \\
+  \addlinespace[1pt]
+  Margin kiri 4 cm & preamble & \code{left=4cm} di \code{geometry} \\
+  \addlinespace[1pt]
+  Nomor halaman kanan atas & preamble & \code{\textbackslash fancyhead[R]} \\
+  \addlinespace[1pt]
+  Judul bab kapital & preamble & \code{\textbackslash MakeUppercase} \\
+  \addlinespace[1pt]
+  Daftar pustaka IEEE & preamble & \code{style=ieee} \\
+  \addlinespace[1pt]
+  Bab jadi 1, 2, 3 & preamble & \code{\textbackslash arabic\{chapter\}} \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{note}
+  \bhead{muted}{\faIcon{info-circle}\enspace Ubah satu per satu}
+  Jangan mengubah banyak hal sekaligus. Ubah satu, compile, lihat
+  hasilnya, lalu lanjut. Kalau hasilnya kacau, kamu tahu persis
+  perubahan mana yang salah.
+\end{note}
+
+\begin{tldr}
+  \bhead{accent}{\faIcon{bolt}\enspace Intinya}
+  \begin{itemize}[topsep=2pt]
+    \item Data dokumen: \code{metadata.tex}. Tampilan: \code{preamble.tex}.
+    \item Jangan mengetik nomor atau nama secara manual di file bab.
+    \item Setelah mengubah format besar, compile dari bersih.
+  \end{itemize}
+\end{tldr}

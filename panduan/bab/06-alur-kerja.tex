@@ -1,0 +1,322 @@
+% =====================================================================
+\chapter{Alur Kerja Sehari-hari}
+% =====================================================================
+
+\begin{tldr}
+  \bhead{accent}{\faIcon{bolt}\enspace TL;DR}
+  Buka dua jendela: satu terminal untuk compile, satu penampil PDF.
+  Tulis di file \code{.tex}, simpan, compile, lihat hasilnya, perbaiki.
+  Kalau malas menekan compile terus-menerus, pakai
+  \code{./latex.sh watch tes}.
+\end{tldr}
+
+\section{Sekali di awal}
+
+Sebelum menulis, pastikan semuanya sehat. Cukup sekali.
+
+\begin{terminal}
+\begin{lstlisting}[style=shell]
+$ cd ~/Documents/latex
+$ ./latex.sh doctor
+$ ./latex.sh build tes
+\end{lstlisting}
+\end{terminal}
+
+Kalau \code{doctor} menampilkan versi container engine, image TeX Live, dan sisa
+disk, berarti siap. Kalau image belum ada, jalankan
+\code{./latex.sh pull} sekali.
+
+\section{Siklus menulis}
+
+Menulis dengan LaTeX bukan proses sekali jadi. Ia berputar dalam empat
+langkah kecil.
+
+\begin{center}
+\begin{tikzpicture}
+  \node[stepbox] (tulis) at (0,2.15) {1. Tulis};
+  \node[stepbox] (compile) at (3.0,0) {2. Compile};
+  \node[stepbox] (lihat) at (0,-2.15) {3. Lihat PDF};
+  \node[stepbox] (perbaiki) at (-3.0,0) {4. Perbaiki};
+
+  \draw[flow] (tulis) to[bend left=16] (compile);
+  \draw[flow] (compile) to[bend left=16] (lihat);
+  \draw[flow] (lihat) to[bend left=16] (perbaiki);
+  \draw[flow] (perbaiki) to[bend left=16] (tulis);
+
+  \node[font=\sffamily\footnotesize\color{muted}, align=center] at (0,0)
+    {satu putaran\\[-2pt]biasanya < 10 detik};
+\end{tikzpicture}
+\end{center}
+
+\begin{enumerate}
+  \item \textbf{Tulis.} Edit file bab di \code{chapters/}. Simpan.
+  \item \textbf{Compile.} Jalankan \code{./latex.sh build <proyek>}.
+  \item \textbf{Lihat.} Buka \code{output/<proyek>/latest.pdf} dan
+        periksa halaman yang berubah.
+  \item \textbf{Perbaiki.} Kalau ada yang janggal, kembali ke langkah 1.
+\end{enumerate}
+
+\section{Folder output, versi otomatis, dan nama custom}
+
+Agar root workspace tidak penuh dengan file PDF, setiap perintah
+\code{build} otomatis menyalin hasil kompilasi ke folder
+\code{output/<nama-proyek>/} dengan tiga aturan sederhana:
+
+\begin{itemize}
+  \item \textbf{Format default:}
+        \code{<proyek>-<DD>-<NamaBulan>-<YYYY>-v<N>.pdf}.
+        Jika kamu mem-build beberapa kali pada tanggal yang sama, angka
+        versi naik otomatis (\code{v1}, \code{v2}, \code{v3}, dan
+        seterusnya) sehingga revisi lama tetap tersimpan.
+  \item \textbf{Pintasan \code{latest.pdf}:}
+        Setiap folder \code{output/<proyek>/} memiliki tautan simbolik
+        \code{latest.pdf} yang selalu menunjuk ke hasil build terbaru.
+        Perintah \code{./latex.sh open <proyek>} langsung membuka tautan
+        ini.
+  \item \textbf{Nama custom:}
+        Gunakan \code{-{}-name <nama>} (atau \code{OUT=<nama>} di
+        \code{make}) saat butuh nama file khusus, misalnya untuk
+        dikumpulkan. Jika nama tersebut sudah ada, skrip otomatis
+        menambahkan \code{-v2}; tambahkan \code{-{}-overwrite} (atau
+        \code{OVERWRITE=1}) jika memang ingin menimpa file yang sama.
+\end{itemize}
+
+\section{Skenario penggunaan lengkap}
+
+Tiga skenario di bawah memakai contoh proyek fiktif sederhana agar alur
+perintah mudah diikuti tanpa terikat satu jenis dokumen saja.
+
+\subsection*{Skenario 1: Membuat laporan baru dari nol}
+
+Misalkan kamu ingin menulis laporan praktikum jaringan bernama
+\code{laporan-lab}.
+
+\begin{terminal}
+\begin{lstlisting}[style=shell]
+$ ./latex.sh new laporan-lab
+$ ./latex.sh build laporan-lab
+# -> output/laporan-lab/laporan-lab-06-Desember-2026-v1.pdf
+# -> output/laporan-lab/latest.pdf
+
+$ ./latex.sh open laporan-lab
+\end{lstlisting}
+\end{terminal}
+
+Folder \code{laporan-lab/} disalin dari template \code{tes/}. Setelah
+mengedit isi dokumen dan menjalankan \code{build}, PDF langsung tersusun
+rapi di \code{output/laporan-lab/}.
+
+\subsection*{Skenario 2: Revisi berulang di hari yang sama}
+
+Setelah membaca hasil pertama, kamu memperbaiki tabel pada Bab 2 lalu
+mem-build ulang dua kali di hari yang sama.
+
+\begin{terminal}
+\begin{lstlisting}[style=shell]
+$ make PROJECT=laporan-lab
+# -> output/laporan-lab/laporan-lab-06-Desember-2026-v2.pdf
+
+$ make PROJECT=laporan-lab
+# -> output/laporan-lab/laporan-lab-06-Desember-2026-v3.pdf
+
+$ ./latex.sh outputs laporan-lab
+\end{lstlisting}
+\end{terminal}
+
+Versi \code{v1}, \code{v2}, dan \code{v3} semuanya tetap ada untuk
+perbandingan, sementara \code{latest.pdf} otomatis berpindah ke
+\code{v3}.
+
+\subsection*{Skenario 3: Nama file custom untuk pengumpulan}
+
+Saat naskah siap dikirim ke penerima atau tim dengan format penamaan
+tertentu, pakai opsi \code{-{}-name} atau variabel \code{OUT}.
+
+\begin{terminal}
+\begin{lstlisting}[style=shell]
+$ ./latex.sh build laporan-bulanan --name Laporan_Bulanan_Tim04
+# -> output/laporan-bulanan/Laporan_Bulanan_Tim04.pdf
+
+# Jika ada revisi kecil dan ingin menimpa file yang sama:
+$ make PROJECT=laporan-bulanan OUT=Laporan_Bulanan_Tim04 OVERWRITE=1
+# -> output/laporan-bulanan/Laporan_Bulanan_Tim04.pdf (diperbarui)
+\end{lstlisting}
+\end{terminal}
+
+Jika \code{OVERWRITE=1} tidak disertakan saat nama file sudah ada, skrip
+menyimpan revisi berikutnya sebagai
+\code{Laporan\_Bulanan\_Tim04-v2.pdf}.
+
+\section{Membuat diagram dengan D2 dan Mermaid}
+
+Untuk diagram arsitektur, alur metodologi, atau pipeline data, menulis
+koordinat TikZ secara manual sering rawan tumpang tindih. Sebagai
+gantinya, simpan sumber diagram teks biasa di subfolder
+\code{<proyek>/diagrams/} menggunakan \textbf{D2} (\code{.d2}, kuat untuk
+diagram arsitektur bersarang) atau \textbf{Mermaid} (\code{.mmd}, praktis
+untuk flowchart dan \emph{sequence diagram}).
+
+\begin{terminal}
+\begin{lstlisting}[style=shell]
+$ make diagrams-setup                      # sekali di awal (build D2 + pull Mermaid)
+$ make diagrams PROJECT=laporan            # render semua .d2 & .mmd -> laporan/images/*.png
+$ make diagrams PROJECT=laporan SKETCH=1   # gaya organik (D2 --sketch / Mermaid handDrawn)
+$ ./diagram.sh d2 laporan/diagrams/arch.d2 # render satu file saja
+\end{lstlisting}
+\end{terminal}
+
+Setiap hasil PNG 300 DPI otomatis masuk ke \code{<proyek>/images/} dengan
+nama file yang sama. Di file \code{.tex}, cukup panggil memakai
+\code{\textbackslash includegraphics[width=\textbackslash textwidth]\{nama.png\}}
+seperti gambar biasa.
+
+\section{Mode watch: compile otomatis}
+
+Kalau kamu sering menyimpan, mode ini menghemat banyak klik.
+
+\begin{terminal}
+\begin{lstlisting}[style=shell]
+$ ./latex.sh watch tes
+\end{lstlisting}
+\end{terminal}
+
+Biarkan terminal itu terbuka. Setiap kali kamu menyimpan file
+\code{.tex} atau \code{.bib}, \code{latexmk} otomatis compile ulang.
+Tekan \texttt{Ctrl+C} untuk berhenti.
+
+\begin{note}
+  \bhead{muted}{\faIcon{info-circle}\enspace Pasangkan dengan penampil PDF}
+  Gunakan penampil yang otomatis memuat ulang file, misalnya Zathura
+  atau Evince. Dengan begitu, kamu menulis di satu layar dan PDF
+  memperbarui diri di layar lain.
+\end{note}
+
+\section{Editor yang nyaman}
+
+Kamu bebas memakai editor apa pun; LaTeX hanya teks biasa. Berikut
+pilihan yang masuk akal.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}L{3.6cm} X@{}}
+  \toprule
+  \rowcolor{accentlight}
+  \textbf{Editor} & \textbf{Cocok untuk} \\
+  \midrule
+  VS Code & Fitur lengkap, sorotan sintaks, integrasi terminal. \\
+  \addlinespace[1pt]
+  TeXstudio & Khusus LaTeX, banyak tombol bantu, tapi berat. \\
+  \addlinespace[1pt]
+  Zathura + editor teks & Ringan, cepat, cocok untuk laptop pas-pasan. \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{warn}
+  \bhead{warm}{\faIcon{exclamation-triangle}\enspace Matikan auto-build ekstensi}
+  Ekstensi LaTeX di VS Code biasanya memanggil \code{latexmk} langsung
+  di sistem. Di mesin ini \code{latexmk} hanya ada di dalam container,
+  jadi auto-build bawaan akan gagal. Compile lewat terminal, atau buat
+  task yang memanggil \code{./latex.sh}.
+\end{warn}
+
+Contoh \code{.vscode/tasks.json} agar \texttt{Ctrl+Shift+B} menjalankan
+skrip yang benar:
+
+\begin{codebox}
+\begin{lstlisting}[style=tree]
+{
+  "version": "2.0.0",
+  "tasks": [{
+    "label": "LaTeX build",
+    "type": "shell",
+    "command": "./latex.sh build tes",
+    "group": { "kind": "build", "isDefault": true }
+  }]
+}
+\end{lstlisting}
+\end{codebox}
+
+\section{Menulis per bab}
+
+Satu bab, satu file. Ini membuat editing cepat dan kesalahan mudah
+dilacak.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}L{2.6cm} L{4.4cm} X@{}}
+  \toprule
+  \rowcolor{accentlight}
+  \textbf{Bab} & \textbf{File} & \textbf{Kapan selesai} \\
+  \midrule
+  BAB I & \code{01-pendahuluan.tex} & Setelah rumusan masalah dan tujuan jelas. \\
+  \addlinespace[1pt]
+  BAB II & \code{02-tinjauan-pustaka.tex} & Setelah teori dan penelitian terdahulu lengkap. \\
+  \addlinespace[1pt]
+  BAB III & \code{03-metodologi.tex} & Setelah metode dan instrumen fix. \\
+  \addlinespace[1pt]
+  BAB IV & \code{04-hasil.tex} & Setelah data diolah dan dibahas. \\
+  \addlinespace[1pt]
+  BAB V & \code{05-kesimpulan.tex} & Setelah kesimpulan menjawab rumusan. \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Backup, Git per proyek, dan rilis PDF}
+
+Semua proyek tulisan pribadimu sebaiknya ditaruh di dalam folder
+\code{projects/} (yang otomatis masuk \code{.gitignore} repo induk). Dengan
+cara ini, setiap dokumen bisa memiliki repositori Git sendiri dan dibuka
+bersamaan lewat file \code{latex.code-workspace} agar panel Git editor
+melacak masing-masing proyek secara terpisah.
+
+\begin{terminal}
+\begin{lstlisting}[style=shell]
+$ ./latex.sh new laporan --git        # bikin di projects/laporan/ + git init
+$ cd projects/laporan
+$ git add . && git commit -m "isi awal"
+\end{lstlisting}
+\end{terminal}
+
+Folder \code{build/} dan \code{output/} dikecualikan di \code{.gitignore}
+agar repositori tetap ringan (hanya menyimpan berkas teks \code{.tex},
+\code{.bib}, \code{.d2}, \code{.mmd}, dan gambar). Sebagai jembatan antara
+PDF lokal dan kode sumber di Git, setiap \code{./latex.sh build} otomatis
+menempelkan \emph{short SHA} commit pada nama PDF (plus akhiran
+\code{-dirty} jika masih ada editan yang belum di-commit).
+
+Saat satu tonggak revisi selesai dan sudah di-commit, gunakan perintah
+\code{release} untuk membuat PDF rilis bersih, \emph{git tag}, dan
+(opsional) mengunggahnya langsung ke GitHub Releases:
+
+\begin{terminal}
+\begin{lstlisting}[style=shell]
+$ ./latex.sh release laporan v1.0 -m "Versi lengkap"
+$ ./latex.sh release laporan v1.0 -m "Versi lengkap" --push
+\end{lstlisting}
+\end{terminal}
+
+Saat memakai \code{-{}-push}, tag selalu didorong lebih dulu lewat
+\code{git} (SSH/HTTPS), lalu PDF diunggah otomatis bila GitHub CLI
+(\code{gh}) sudah login. Jika \code{gh} belum terpasang
+(\code{pacman -S github-cli}, \code{dnf install gh}, atau
+\code{apt install gh}), tag tetap terkirim aman dan skrip menampilkan jalur
+PDF yang siap diunggah manual.
+
+\section{Memakai AI tanpa kacau}
+
+AI sangat membantu untuk menulis paragraf, merapikan tabel, atau
+menjelaskan error. Tiga aturan supaya aman:
+
+\begin{enumerate}
+  \item \textbf{Minta potongan, bukan seluruh proyek.} Kirim isi satu
+        file bab dan tanyakan perubahan spesifik.
+  \item \textbf{Compile sendiri.} Jangan percaya hasil AI sebelum PDF
+        berhasil dibangun. AI bisa mengarang perintah yang tidak ada.
+  \item \textbf{Simpan versi sebelum perubahan besar.} Commit dulu,
+        baru eksperimen.
+\end{enumerate}
+
+\begin{tldr}
+  \bhead{accent}{\faIcon{bolt}\enspace Intinya}
+  Tulis, simpan, compile, lihat. Ulangi. Pakai \code{watch} kalau
+  sering menyimpan, dan commit sebelum perubahan besar.
+\end{tldr}
