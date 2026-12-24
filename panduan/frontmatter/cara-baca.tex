@@ -1,0 +1,164 @@
+% ---------------------------------------------------------------------
+%  Halaman pembuka: cara membaca panduan
+% ---------------------------------------------------------------------
+\chapter*{Cara Membaca Panduan Ini}
+\markboth{Cara Membaca Panduan Ini}{}
+\addcontentsline{toc}{chapter}{Cara Membaca Panduan Ini}
+
+Panduan ini bukan dokumentasi LaTeX lengkap. Anggap saja seperti buku
+manual mesin: cukup tebal untuk membuatmu mandiri, cukup ringkas untuk
+dibaca sekali duduk. Semua yang kamu butuhkan untuk menulis dokumen
+dengan setup di folder ini ada di sini.
+
+\section*{Kotak yang akan kamu temui}
+
+\begin{tcbraster}[raster columns=2, raster equal height,
+    raster column skip=6pt, raster row skip=6pt]
+  \begin{tcolorbox}[enhanced, colback=accentlight, colframe=accentlight,
+      boxrule=0pt, borderline west={2.5pt}{0pt}{accent}, arc=2pt,
+      left=9pt, right=9pt, top=7pt, bottom=7pt]
+    \bhead{accent}{\faIcon{bolt}\enspace TL;DR}
+    Ringkasan 30 detik di awal bab. Kalau sedang buru-buru, baca ini
+    saja.
+  \end{tcolorbox}
+  \begin{tcolorbox}[enhanced, colback=accentdark, colframe=accentdark,
+      boxrule=0pt, arc=2pt, left=9pt, right=9pt, top=7pt, bottom=7pt,
+      coltext=white]
+    \bhead{white}{\faIcon{terminal}\enspace Perintah}
+    Kotak gelap berisi perintah terminal. Tinggal salin dan jalankan.
+  \end{tcolorbox}
+  \begin{tcolorbox}[enhanced, colback=codebg, colframe=codebg,
+      boxrule=0pt, borderline west={2.5pt}{0pt}{muted}, arc=2pt,
+      left=9pt, right=9pt, top=7pt, bottom=7pt]
+    \bhead{muted}{\faIcon{info-circle}\enspace Catatan}
+    Detail yang sering terlewat, tapi tidak wajib dihafal.
+  \end{tcolorbox}
+  \begin{tcolorbox}[enhanced, colback=warmlight, colframe=warmlight,
+      boxrule=0pt, borderline west={2.5pt}{0pt}{warm}, arc=2pt,
+      left=9pt, right=9pt, top=7pt, bottom=7pt]
+    \bhead{warm}{\faIcon{exclamation-triangle}\enspace Peringatan}
+    Jebakan yang bikin waktu terbuang. Baca sebelum panik.
+  \end{tcolorbox}
+\end{tcbraster}
+
+\section*{Konvensi penulisan}
+
+\begin{itemize}
+  \item Teks \code{seperti-ini} adalah nama file atau perintah.
+  \item Kotak gelap adalah perintah yang dijalankan di terminal.
+  \item Kotak putih adalah kode LaTeX yang ditulis di file \code{.tex}.
+  \item Tanda \texttt{\textdollar} di awal baris berarti ``ketik di
+        terminal'', bukan bagian dari perintah.
+\end{itemize}
+
+\section*{Mau apa? Baca di mana?}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}L{6.6cm} X@{}}
+  \toprule
+  \rowcolor{accentlight}
+  \textbf{Kalau kamu\ldots} & \textbf{Baca} \\
+  \midrule
+  Baru pertama kali membuka folder ini & Bab 1, lalu Bab 2 \\
+  \addlinespace[1pt]
+  Ingin tahu file mana yang harus diedit & Bab 3 \\
+  \addlinespace[1pt]
+  Mulai menulis isi dokumen & Bab 4 dan Bab 6 \\
+  \addlinespace[1pt]
+  Penasaran kenapa pakai container & Bab 5 \\
+  \addlinespace[1pt]
+  Ingin mengubah format, margin, atau judul & Bab 7 \\
+  \addlinespace[1pt]
+  Kena error dan bingung & Bab 8 \\
+  \addlinespace[1pt]
+  Butuh contekan cepat saat menulis & Bab 9 \\
+  \addlinespace[1pt]
+  Lupa arti sebuah istilah & Glosarium \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\section*{Peta panduan}
+
+Sembilan bab ini disusun seperti alur belajar: dari mengenal alat,
+memahami mesin, sampai bisa memperbaiki sendiri.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  % tiga tahap
+  \node[badge, anchor=west] at (-0.1,2.55) {TAHAP 1};
+  \node[font=\sffamily\bfseries\small\color{accentdark}, anchor=west]
+    at (1.55,2.55) {Kenalan dulu};
+
+  \node[draw=accent!45, fill=white, rounded corners=2pt, minimum width=2.35cm,
+        minimum height=1.0cm, font=\sffamily\scriptsize, align=center,
+        text=ink] (b1) at (1.55,1.45) {\textbf{Bab 1}\\Mulai};
+  \node[draw=accent!45, fill=white, rounded corners=2pt, minimum width=2.35cm,
+        minimum height=1.0cm, font=\sffamily\scriptsize, align=center,
+        text=ink, right=0.35cm of b1] (b2) {\textbf{Bab 2}\\Cara kerja};
+  \node[draw=accent!45, fill=white, rounded corners=2pt, minimum width=2.35cm,
+        minimum height=1.0cm, font=\sffamily\scriptsize, align=center,
+        text=ink, right=0.35cm of b2] (b3) {\textbf{Bab 3}\\Jenis file};
+
+  \draw[flow] (b1) -- (b2);
+  \draw[flow] (b2) -- (b3);
+
+  % tahap dua
+  \node[badge, anchor=west] at (-0.1,-0.15) {TAHAP 2};
+  \node[font=\sffamily\bfseries\small\color{accentdark}, anchor=west]
+    at (1.55,-0.15) {Mulai memakai};
+
+  \node[draw=accent!45, fill=white, rounded corners=2pt, minimum width=2.35cm,
+        minimum height=1.0cm, font=\sffamily\scriptsize, align=center,
+        text=ink] (b4) at (1.55,-1.25) {\textbf{Bab 4}\\Perintah};
+  \node[draw=accent!45, fill=white, rounded corners=2pt, minimum width=2.35cm,
+        minimum height=1.0cm, font=\sffamily\scriptsize, align=center,
+        text=ink, right=0.35cm of b4] (b5) {\textbf{Bab 5}\\Container};
+  \node[draw=accent!45, fill=white, rounded corners=2pt, minimum width=2.35cm,
+        minimum height=1.0cm, font=\sffamily\scriptsize, align=center,
+        text=ink, right=0.35cm of b5] (b6) {\textbf{Bab 6}\\Alur kerja};
+
+  \draw[flow] (b4) -- (b5);
+  \draw[flow] (b5) -- (b6);
+
+  % tahap tiga
+  \node[badge, anchor=west] at (-0.1,-2.85) {TAHAP 3};
+  \node[font=\sffamily\bfseries\small\color{accentdark}, anchor=west]
+    at (1.55,-2.85) {Mandiri};
+
+  \node[draw=accent, fill=accentlight, rounded corners=2pt, minimum width=2.35cm,
+        minimum height=1.0cm, font=\sffamily\scriptsize, align=center,
+        text=accentdark] (b7) at (1.55,-3.95) {\textbf{Bab 7}\\Format};
+  \node[draw=accent, fill=accentlight, rounded corners=2pt, minimum width=2.35cm,
+        minimum height=1.0cm, font=\sffamily\scriptsize, align=center,
+        text=accentdark, right=0.35cm of b7] (b8) {\textbf{Bab 8}\\Error};
+  \node[draw=accent, fill=accentlight, rounded corners=2pt, minimum width=2.35cm,
+        minimum height=1.0cm, font=\sffamily\scriptsize, align=center,
+        text=accentdark, right=0.35cm of b8] (b9) {\textbf{Bab 9}\\Contekan};
+
+  \draw[flow] (b7) -- (b8);
+  \draw[flow] (b8) -- (b9);
+
+  % garis alur antar tahap
+  \draw[flowdash] (b1.south) ++(0,0) -- ($(b4.north)+(0,0.06cm)$);
+  \draw[flowdash] (b4.south) -- ($(b7.north)+(0,0.06cm)$);
+\end{tikzpicture}
+\end{center}
+
+\section*{Tiga kebiasaan yang bikin cepat}
+
+\begin{enumerate}
+  \item \textbf{Jalankan dari folder yang benar.} Semua perintah di
+        panduan ini dijalankan dari \code{\textasciitilde/Documents/latex}.
+  \item \textbf{Simpan, lalu compile.} LaTeX tidak menampilkan hasil
+        sambil kamu mengetik; ia baru bekerja saat di-compile.
+  \item \textbf{Baca error pertama, bukan yang terakhir.} Satu error
+        sering memicu puluhan pesan lanjutan yang menyesatkan.
+\end{enumerate}
+
+\begin{note}
+  \bhead{muted}{\faIcon{info-circle}\enspace Kalau bingung mulai dari mana}
+  Jangan membaca dari depan sampai belakang. Buka Bab 1, ikuti satu
+  kali compile, lalu langsung lompat ke Bab 4 dan mulai menulis. Bab 2,
+  3, dan 5 bisa dibaca nanti saat kamu penasaran atau butuh.
+\end{note}

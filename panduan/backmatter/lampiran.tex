@@ -1,0 +1,63 @@
+% =====================================================================
+\chapter{Glosarium}
+% =====================================================================
+
+\begin{tldr}
+  \bhead{accent}{\faIcon{bolt}\enspace TL;DR}
+  Istilah-istilah yang muncul di pesan error dan tutorial internet.
+  Tidak perlu dihafal; balik ke halaman ini kalau ada kata yang asing.
+\end{tldr}
+
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.16}
+\begin{tabularx}{\textwidth}{@{}L{4.1cm} X@{}}
+  \toprule
+  \rowcolor{accentlight}
+  \textbf{Istilah} & \textbf{Arti singkat} \\
+  \midrule
+  Kompilasi & Proses mengubah \code{.tex} menjadi PDF. \\
+  \addlinespace[2pt]
+  Preamble & Bagian sebelum \code{\textbackslash begin\{document\}}; tempat mengatur format dan memanggil paket. \\
+  \addlinespace[2pt]
+  Paket & Kumpulan perintah siap pakai; dipanggil dengan \code{\textbackslash usepackage}. \\
+  \addlinespace[2pt]
+  Kelas dokumen & Kerangka dasar dokumen, mis.\ \code{book}, \code{article}, \code{report}. \\
+  \addlinespace[2pt]
+  Lingkungan & Blok yang dibuka dengan \code{\textbackslash begin\{...\}} dan ditutup \code{\textbackslash end\{...\}}. \\
+  \addlinespace[2pt]
+  Label & Nama penanda pada objek bernomor untuk dirujuk. \\
+  \addlinespace[2pt]
+  Rujukan silang & Menyebut nomor bab/gambar lewat \code{\textbackslash ref}, bukan diketik manual. \\
+  \addlinespace[2pt]
+  Biber & Program yang mengolah \code{.bib} menjadi daftar pustaka. \\
+  \addlinespace[2pt]
+  BibLaTeX & Paket pengatur format sitasi dan daftar pustaka. \\
+  \addlinespace[2pt]
+  latexmk & Skrip pembungkus yang menjalankan pdflatex dan biber berulang sampai stabil. \\
+  \addlinespace[2pt]
+  Image & Paket mati berisi sistem lengkap (di sini TeX Live). \\
+  \addlinespace[2pt]
+  Container & Image yang sedang dijalankan; sekali pakai. \\
+  \addlinespace[2pt]
+  Rootless & Container berjalan tanpa hak root, sehingga lebih aman. \\
+  \addlinespace[2pt]
+  Volume / mount & Menyambungkan folder di sistemmu ke dalam container. \\
+  \addlinespace[2pt]
+  Overfull & Peringatan bahwa isi melebihi lebar halaman sedikit. \\
+  \addlinespace[2pt]
+  Halt-on-error & Berhenti pada error pertama; dipakai agar penyebabnya jelas. \\
+  \bottomrule
+\end{tabularx}\par}
+\end{center}
+
+\begin{note}
+  \bhead{muted}{\faIcon{check}\enspace Kalau lupa semuanya}
+  \begin{enumerate}[topsep=2pt]
+    \item Buka terminal di \code{\textasciitilde/Documents/latex}.
+    \item Jalankan \code{./latex.sh build tes}.
+    \item Lihat \code{tes/build/main.pdf}.
+    \item Edit file di \code{tes/chapters/}.
+  \end{enumerate}
+  Itu inti seluruh panduan ini. Sisanya hanya mempercepat dan
+  memperluas.
+\end{note}

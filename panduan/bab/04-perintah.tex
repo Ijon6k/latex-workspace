@@ -1,0 +1,311 @@
+% =====================================================================
+\chapter{Perintah LaTeX: Contekan Inti}
+% =====================================================================
+
+\begin{tldr}
+  \bhead{accent}{\faIcon{bolt}\enspace TL;DR}
+  Kamu tidak perlu hafal LaTeX. Ada sekitar lima belas perintah yang
+  menutupi 95\% kebutuhan dokumen, dan semuanya ada di bab ini.
+  Kalau lupa, buka halaman ini. Kalau butuh yang aneh-aneh, tinggal
+  contek contoh yang sudah ada di folder \code{tes/}.
+\end{tldr}
+
+Setiap bagian di bawah memakai pola yang sama: apa yang kamu tulis, dan
+seperti apa hasilnya. Contoh ditulis sebagai kode; hasilnya dijelaskan
+dengan kata supaya tidak memakan tempat.
+
+\section{Struktur dokumen}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}L{7.6cm} X@{}}
+  \toprule
+  \rowcolor{accentlight}
+  \textbf{Tulis ini} & \textbf{Hasilnya} \\
+  \midrule
+  \code{\textbackslash chapter\{PENDAHULUAN\}} & Bab baru, otomatis ``BAB I'' dan pindah halaman. \\
+  \addlinespace[2pt]
+  \code{\textbackslash section\{Latar Belakang\}} & Subbab bernomor 1.1. \\
+  \addlinespace[2pt]
+  \code{\textbackslash subsection\{Analisis Sentimen\}} & Sub-subbab bernomor 1.1.1. \\
+  \addlinespace[2pt]
+  \code{\textbackslash chapter*\{ABSTRAK\}} & Bab tanpa nomor dan tanpa masuk penomoran. \\
+  \addlinespace[2pt]
+  \code{\textbackslash label\{bab:pendahuluan\}} & Memberi nama bab agar bisa dirujuk. \\
+  \addlinespace[2pt]
+  \code{\textbackslash ref\{bab:pendahuluan\}} & Menampilkan nomornya (``I'' atau ``1''). \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{note}
+  \bhead{muted}{\faIcon{info-circle}\enspace Penomoran otomatis}
+  Kamu tidak pernah mengetik ``BAB III'' secara manual. Tulis
+  \code{\textbackslash chapter\{METODOLOGI PENELITIAN\}} di urutan
+  ketiga, dan LaTeX memberi nomor sendiri. Kalau nanti kamu menyisipkan
+  bab baru di tengah, semua nomor menyesuaikan.
+\end{note}
+
+\section{Format teks}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}L{6.4cm} X@{}}
+  \toprule
+  \rowcolor{accentlight}
+  \textbf{Tulis ini} & \textbf{Hasilnya} \\
+  \midrule
+  \code{\textbackslash textbf\{tebal\}} & \textbf{tebal} \\
+  \addlinespace[1pt]
+  \code{\textbackslash textit\{miring\}} & \textit{miring} (untuk istilah asing) \\
+  \addlinespace[1pt]
+  \code{\textbackslash underline\{garis bawah\}} & \underline{garis bawah} (kurang lazim di naskah) \\
+  \addlinespace[1pt]
+  \code{\textbackslash texttt\{kode\}} & \texttt{kode} (untuk nama file atau perintah) \\
+  \addlinespace[1pt]
+  \code{\textbackslash MakeUppercase\{teks\}} & TEKS (huruf besar semua) \\
+  \addlinespace[1pt]
+  \code{``kutipan''} & ``kutipan'' dengan tanda kutip melengkung \\
+  \addlinespace[1pt]
+  \code{\textbackslash\%} & tanda persen, bukan komentar \\
+  \addlinespace[1pt]
+  \code{\textbackslash\&} & tanda dan \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{warn}
+  \bhead{warm}{\faIcon{exclamation-triangle}\enspace Karakter khusus}
+  Beberapa karakter punya arti khusus dan harus dilindungi dengan
+  garis miring terbalik: \code{\%}, \code{\&}, \code{\$}, \code{\#},
+  \code{\_}, \code{\{ \}}. Mengetik \code{50\%} tanpa garis miring akan
+  membuat sisa baris itu menjadi komentar dan hilang dari PDF.
+\end{warn}
+
+\section{Daftar}
+
+\begin{minipage}[t]{0.49\textwidth}
+\begin{codebox}
+\begin{lstlisting}[style=latex]
+\begin{enumerate}
+  \item Pertama
+  \item Kedua
+\end{enumerate}
+\end{lstlisting}
+\end{codebox}
+{\small Hasil: daftar bernomor 1, 2, 3.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\textwidth}
+\begin{codebox}
+\begin{lstlisting}[style=latex]
+\begin{itemize}
+  \item Pertama
+  \item Kedua
+\end{itemize}
+\end{lstlisting}
+\end{codebox}
+{\small Hasil: daftar dengan butir bulat.}
+\end{minipage}
+
+\section{Gambar}
+
+\begin{codebox}
+\begin{lstlisting}[style=latex]
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.8\textwidth]{foto.jpg}
+  \caption{Dokumentasi penelitian}
+  \label{fig:foto}
+\end{figure}
+
+Lihat Gambar~\ref{fig:foto}.
+\end{lstlisting}
+\end{codebox}
+
+\begin{itemize}
+  \item \code{[H]} memaksa gambar tetap di posisi itu. Tanpa itu,
+        LaTeX boleh memindahkannya ke halaman lain.
+  \item \code{width=0.8\textbackslash textwidth} berarti lebarnya 80\%
+        lebar teks. Ganti angkanya sesuai kebutuhan.
+  \item \code{\textbackslash caption} wajib; letaknya otomatis di
+        bawah gambar.
+  \item \code{\textbackslash label} dan \code{\textbackslash ref} membuat
+        nomor gambar otomatis. Jangan tulis ``Gambar 2.1'' manual.
+\end{itemize}
+
+\section{Tabel}
+
+\begin{codebox}
+\begin{lstlisting}[style=latex]
+\begin{table}[H]
+  \centering
+  \caption{Hasil pengujian model}
+  \label{tab:hasil}
+  \begin{tabular}{@{}lcc@{}}
+    \toprule
+    Kelas   & Precision & Recall \\
+    \midrule
+    Positif & 86,40\%   & 88,52\% \\
+    Negatif & 86,36\%   & 84,44\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+\end{lstlisting}
+\end{codebox}
+
+Tiga perintah garis dari paket \code{booktabs} itulah yang membuat tabel
+terlihat profesional: \code{\textbackslash toprule} (garis atas tebal),
+\code{\textbackslash midrule} (garis pemisah judul), dan
+\code{\textbackslash bottomrule} (garis bawah). Hindari garis vertikal;
+tabel profesional umumnya tanpa garis tegak.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}L{3.4cm} X@{}}
+  \toprule
+  \rowcolor{accentlight}
+  \textbf{Kode kolom} & \textbf{Arti} \\
+  \midrule
+  \code{l} & rata kiri \\
+  \addlinespace[1pt]
+  \code{c} & rata tengah \\
+  \addlinespace[1pt]
+  \code{r} & rata kanan \\
+  \addlinespace[1pt]
+  \code{p\{4cm\}} & paragraf dengan lebar tetap, bisa turun baris \\
+  \addlinespace[1pt]
+  \code{@\{\}} & menghapus jarak tepi (dipakai di awal dan akhir) \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Rumus}
+
+Rumus sebaris ditulis di antara dua tanda dolar, sedangkan rumus
+tersendiri memakai \code{equation} agar bernomor.
+
+\begin{codebox}
+\begin{lstlisting}[style=latex]
+Nilai $F_1$ dihitung dari precision dan recall.
+
+\begin{equation}
+  F_1 = 2 \times \frac{P \times R}{P + R}
+  \label{eq:f1}
+\end{equation}
+
+Lihat Persamaan~\ref{eq:f1}.
+\end{lstlisting}
+\end{codebox}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}L{6.8cm} X@{}}
+  \toprule
+  \rowcolor{accentlight}
+  \textbf{Tulis ini} & \textbf{Hasilnya} \\
+  \midrule
+  \code{\textbackslash frac\{a\}\{b\}} & pecahan $a/b$ \\
+  \addlinespace[1pt]
+  \code{x\textasciicircum{}2} & pangkat $x^2$ \\
+  \addlinespace[1pt]
+  \code{x\_1} & indeks $x_1$ \\
+  \addlinespace[1pt]
+  \code{\textbackslash sqrt\{x\}} & akar $\sqrt{x}$ \\
+  \addlinespace[1pt]
+  \code{\textbackslash sum\_\{i=1\}\textasciicircum{}n} & penjumlahan \\
+  \addlinespace[1pt]
+  \code{\textbackslash times}, \code{\textbackslash cdot} & $\times$, $\cdot$ \\
+  \addlinespace[1pt]
+  \code{\textbackslash mid} & garis pemisah pada peluang bersyarat \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Sitasi dan daftar pustaka}
+
+Sitasi tidak ditulis manual. Kamu menyimpan referensi sekali di
+\code{daftar-pustaka.bib}, lalu memanggilnya dengan kunci pendek.
+
+\begin{codebox}
+\begin{lstlisting}[style=latex]
+% di daftar-pustaka.bib
+@article{liu2012,
+  author       = {Liu, Bing},
+  title        = {Sentiment Analysis and Opinion Mining},
+  journaltitle = {Synthesis Lectures},
+  date         = {2012},
+}
+
+% di dalam bab
+Analisis sentimen membahas opini dalam teks
+\parencite{liu2012}.
+\end{lstlisting}
+\end{codebox}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}L{6.4cm} X@{}}
+  \toprule
+  \rowcolor{accentlight}
+  \textbf{Perintah} & \textbf{Hasil di teks} \\
+  \midrule
+  \code{\textbackslash parencite\{liu2012\}} & (Liu, 2012) \\
+  \addlinespace[2pt]
+  \code{\textbackslash textcite\{liu2012\}} & Liu (2012) \\
+  \addlinespace[2pt]
+  \code{\textbackslash parencite\{liu2012,manning2008\}} & (Liu, 2012; Manning dkk., 2008) \\
+  \addlinespace[2pt]
+  \code{\textbackslash parencite[p.~12]\{liu2012\}} & (Liu, 2012, hlm. 12) \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{note}
+  \bhead{muted}{\faIcon{info-circle}\enspace Daftar pustaka otomatis}
+  Kamu tidak menulis daftar pustaka sama sekali. Semua entri yang
+  dikutip akan muncul di akhir dokumen, urut abjad, dalam format APA 7.
+  Entri yang tidak pernah dikutip tidak akan muncul, jadi tidak ada
+  daftar pustaka ``menggantung''.
+\end{note}
+
+\section{Kode program}
+
+\begin{codebox}
+\begin{lstlisting}[style=latex]
+\begin{lstlisting}[language=Python,
+    caption={Pelatihan model}, label={lst:model}]
+model = MultinomialNB(alpha=1.0)
+model.fit(X_train, y_train)
+\end{lstlisting}
+\end{codebox}
+
+Hasilnya berupa blok kode bernomor ``Kode Program 4.1'' dengan latar
+abu muda dan penomoran baris. Pemanggilan di teks memakai
+\code{Kode Program~\textbackslash ref\{lst:model\}}.
+
+\section{Rujukan silang yang aman}
+
+Prinsipnya satu: \textbf{jangan pernah mengetik nomor secara manual}.
+Selalu beri \code{\textbackslash label}, lalu rujuk dengan
+\code{\textbackslash ref}.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}L{2.6cm} L{4.4cm} X@{}}
+  \toprule
+  \rowcolor{accentlight}
+  \textbf{Jenis} & \textbf{Label} & \textbf{Cara merujuk} \\
+  \midrule
+  Bab & \code{\textbackslash label\{bab:x\}} & \code{Bab~\textbackslash ref\{bab:x\}} \\
+  \addlinespace[2pt]
+  Subbab & \code{\textbackslash label\{sec:x\}} & \code{Subbab~\textbackslash ref\{sec:x\}} \\
+  \addlinespace[2pt]
+  Gambar & \code{\textbackslash label\{fig:x\}} & \code{Gambar~\textbackslash ref\{fig:x\}} \\
+  \addlinespace[2pt]
+  Tabel & \code{\textbackslash label\{tab:x\}} & \code{Tabel~\textbackslash ref\{tab:x\}} \\
+  \addlinespace[2pt]
+  Rumus & \code{\textbackslash label\{eq:x\}} & \code{Persamaan~\textbackslash ref\{eq:x\}} \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{tldr}
+  \bhead{accent}{\faIcon{bolt}\enspace Kalau hanya ingat satu hal}
+  Beri \code{\textbackslash label} pada semua yang bernomor, dan pakai
+  \code{\textbackslash ref} untuk menyebutnya. Dengan begitu, saat kamu
+  menambah atau menghapus bab, tidak ada nomor yang salah.
+\end{tldr}

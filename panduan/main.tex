@@ -1,0 +1,48 @@
+% =====================================================================
+%  main.tex — Panduan LaTeX
+%
+%  Compile:  ./latex.sh build panduan
+%  Hasil  :  panduan/build/main.pdf
+%
+%  File ini hanya mengatur URUTAN. Isi tiap bab ada di folder bab/.
+% =====================================================================
+
+\documentclass[11pt,a4paper,oneside]{book}
+
+\input{config/preamble}
+
+\begin{document}
+
+% ---------------------------------------------------------------- sampul
+\input{frontmatter/sampul}
+
+% ---------------------------------------------------------------- pembuka
+\pagenumbering{arabic}
+\setcounter{page}{2}
+
+\input{frontmatter/cara-baca}
+
+\clearpage
+\markboth{Daftar Isi}{}
+\tableofcontents
+
+% ---------------------------------------------------------------- isi
+\clearpage
+\input{bab/01-mulai}
+\input{bab/02-cara-kerja}
+\input{bab/03-jenis-file}
+\input{bab/04-perintah}
+\input{bab/05-podman}
+\input{bab/06-alur-kerja}
+\input{bab/07-format}
+\input{bab/08-masalah}
+\input{bab/09-cheatsheet}
+
+% ---------------------------------------------------------------- lampiran
+\appendix
+\renewcommand{\chapnumlabel}{Lampiran}
+\addtocontents{toc}{\protect\renewcommand{\protect\cftchappresnum}{Lampiran~}}
+\addtocontents{toc}{\protect\setlength{\protect\cftchapnumwidth}{6.6em}}
+\input{backmatter/lampiran}
+
+\end{document}

@@ -1,0 +1,26 @@
+# Proyek tulisan pribadi (masing-masing dikelola sebagai repo Git sendiri)
+projects/
+
+# Artefak build & output PDF (arsip lokal saja; milestone diunggah ke GitHub Releases)
+build/
+output/
+*.pdf
+
+# Konfigurasi multi-root workspace pribadi (pakai latex.code-workspace.example sebagai templat)
+*.code-workspace
+
+# File sementara LaTeX
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.run.xml
+*.synctex.gz
+*.toc
+*.lof
+*.lot
+.DS_Store

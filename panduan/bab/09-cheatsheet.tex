@@ -1,0 +1,215 @@
+% =====================================================================
+\chapter{Contekan Cepat}
+% =====================================================================
+
+\begin{tldr}
+  \bhead{accent}{\faIcon{bolt}\enspace TL;DR}
+  Dua halaman yang paling sering kamu buka. Semua perintah penting
+  dikumpulkan di sini, dipecah per kebutuhan. Cetak dan tempel di dekat
+  laptop kalau perlu.
+\end{tldr}
+
+\newcommand{\cheathead}[1]{%
+  \par\vspace{3pt}%
+  {\sffamily\bfseries\color{accent}#1}\nopagebreak\par\vspace{1.5pt}%
+  {\color{accent!30}\hrule height 0.5pt}\nopagebreak\vspace{2pt}%
+}
+
+% ------------------------------------------------ halaman 1: perintah
+\begin{multicols}{2}
+\footnotesize
+\renewcommand{\arraystretch}{1.02}
+
+\cheathead{Terminal}
+\begin{tabular}{@{}l@{}}
+  \code{./latex.sh build <p> [-o x -f]} \\
+  \code{./latex.sh release <p> <tag> -m ".." [-{}-push]} \\
+  \code{./latex.sh open <p>} \\
+  \code{./latex.sh outputs [p]} \\
+  \code{./latex.sh watch <p>} \\
+  \code{./latex.sh clean <p>} \\
+  \code{./latex.sh new laporan [-{}-git]} \\
+  \code{./latex.sh list} \quad / \quad \code{./latex.sh doctor} \\
+\end{tabular}
+
+\cheathead{Diagram (D2 \& Mermaid)}
+\begin{tabular}{@{}l@{}}
+  \code{./diagram.sh setup} \\
+  \code{./diagram.sh render <p> [-{}-sketch]} \\
+  \code{./diagram.sh d2|mmd <file>} \\
+  \code{make diagrams PROJECT=<p>} \\
+\end{tabular}
+
+\cheathead{Makefile}
+\begin{tabular}{@{}l@{}}
+  \code{make PROJECT=x} \quad build \\
+  \code{make PROJECT=x OUT=nama} \\
+  \code{make ... OVERWRITE=1} \\
+  \code{make outputs} \quad cek arsip \\
+  \code{make build-all} \quad semua \\
+\end{tabular}
+
+\cheathead{Struktur}
+\begin{tabular}{@{}l@{}}
+  \code{\textbackslash chapter\{JUDUL\}} \\
+  \code{\textbackslash section\{Judul\}} \\
+  \code{\textbackslash subsection\{Judul\}} \\
+  \code{\textbackslash chapter*\{JUDUL\}} \\
+  \code{\textbackslash label\{bab:x\}} \\
+  \code{\textbackslash ref\{bab:x\}} \\
+\end{tabular}
+
+\cheathead{Teks}
+\begin{tabular}{@{}l@{}}
+  \code{\textbackslash textbf\{tebal\}} \\
+  \code{\textbackslash textit\{miring\}} \\
+  \code{\textbackslash underline\{garis\}} \\
+  \code{\textbackslash texttt\{kode\}} \\
+  \code{\textbackslash footnote\{catatan\}} \\
+  \code{\textbackslash textbackslash} \\
+\end{tabular}
+
+\cheathead{Sitasi}
+\begin{tabular}{@{}l@{}}
+  \code{\textbackslash parencite\{kunci\}} \\
+  \code{\textbackslash textcite\{kunci\}} \\
+  \code{\textbackslash parencite[p.~2]\{kunci\}} \\
+  \code{\textbackslash parencite\{a,b\}} \\
+\end{tabular}
+
+\cheathead{Rujukan silang}
+\begin{tabular}{@{}l@{}}
+  \code{\textbackslash label\{fig:x\}} \\
+  \code{\textbackslash ref\{fig:x\}} \\
+  \code{\textbackslash pageref\{fig:x\}} \\
+  \code{Gambar~\textbackslash ref\{fig:x\}} \\
+\end{tabular}
+
+\cheathead{Karakter khusus}
+\begin{tabular}{@{}l l@{}}
+  \code{\%} & \code{\textbackslash\%} \\
+  \code{\&} & \code{\textbackslash\&} \\
+  \code{\_} & \code{\textbackslash\_} \\
+  \code{\#} & \code{\textbackslash\#} \\
+  \code{\$} & \code{\textbackslash\$} \\
+  \code{\{} & \code{\textbackslash\{} \\
+  \code{\}} & \code{\textbackslash\}} \\
+  \code{\textbackslash} & \code{\textbackslash textbackslash} \\
+\end{tabular}
+
+\cheathead{Halaman \& spasi}
+\begin{tabular}{@{}l@{}}
+  \code{\textbackslash clearpage} \\
+  \code{\textbackslash newpage} \\
+  \code{\textbackslash vspace\{1cm\}} \\
+  \code{\textbackslash hspace\{1cm\}} \\
+  \code{teks\textasciitilde{}teks} \quad tanpa putus \\
+  \code{\textbackslash\textbackslash} \quad baris baru \\
+  \code{\textbackslash par} \quad paragraf baru \\
+\end{tabular}
+
+\end{multicols}
+
+\clearpage
+
+% ------------------------------------------------ halaman 2: blok kode
+\begin{multicols}{2}
+\small
+
+\cheathead{Daftar}
+\begin{codebox}
+\begin{lstlisting}[style=latex]
+\begin{itemize}
+  \item satu
+  \item dua
+\end{itemize}
+\end{lstlisting}
+\end{codebox}
+
+\cheathead{Gambar}
+\begin{codebox}
+\begin{lstlisting}[style=latex]
+\begin{figure}[H]
+  \centering
+  \includegraphics
+    [width=.8\textwidth]{foto.jpg}
+  \caption{Keterangan}
+  \label{fig:x}
+\end{figure}
+\end{lstlisting}
+\end{codebox}
+
+\cheathead{Tabel}
+\begin{codebox}
+\begin{lstlisting}[style=latex]
+\begin{table}[H]
+  \centering
+  \caption{Judul}
+  \begin{tabular}{@{}lcc@{}}
+    \toprule
+    A & B & C \\
+    \midrule
+    1 & 2 & 3 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+\end{lstlisting}
+\end{codebox}
+
+\cheathead{Rumus dasar}
+{\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l l@{}}
+  \code{\$x\textasciicircum{}2\$} & $x^2$ \\
+  \code{\textbackslash frac\{a\}\{b\}} & $\tfrac{a}{b}$ \\
+  \code{\textbackslash sqrt\{x\}} & $\sqrt{x}$ \\
+  \code{\textbackslash sum\_i\textasciicircum{}n} & $\textstyle\sum_i^n$ \\
+  \code{\textbackslash alpha, \textbackslash beta} & $\alpha, \beta$ \\
+  \code{\textbackslash cdot} & $\cdot$ \\
+  \code{\textbackslash times} & $\times$ \\
+  \code{\textbackslash leq, \textbackslash geq} & $\leq, \geq$ \\
+  \code{\textbackslash neq} & $\neq$ \\
+  \code{\textbackslash mid} & $\mid$ \\
+  \code{\textbackslash infty} & $\infty$ \\
+\end{tabular}}
+
+\cheathead{Paket yang sering dipakai}
+\begin{tabular}{@{}l@{}}
+  \code{graphicx} \quad gambar \\
+  \code{booktabs} \quad tabel rapi \\
+  \code{amsmath} \quad rumus \\
+  \code{listings} \quad blok kode \\
+  \code{tikz} \quad diagram \\
+  \code{hyperref} \quad tautan PDF \\
+  \code{biblatex} \quad daftar pustaka \\
+  \code{titlesec} \quad format judul \\
+  \code{fancyhdr} \quad header halaman \\
+  \code{geometry} \quad margin \\
+\end{tabular}
+
+\cheathead{Urutan build}
+\begin{tabular}{@{}l@{}}
+  1.\ pdflatex \\
+  2.\ biber \\
+  3.\ pdflatex \\
+  4.\ pdflatex \\
+  {\color{muted}(otomatis via latexmk)} \\
+\end{tabular}
+
+\cheathead{Error \textrightarrow\ solusi}
+\begin{tabular}{@{}p{2.9cm}p{3.9cm}@{}}
+  \code{Undefined control} & perintah/paket salah \\
+  \code{Missing \$} & simbol math di luar math \\
+  \code{Runaway argument} & kurawal tidak seimbang \\
+  \code{File not found} & nama gambar salah \\
+  \code{[?]} pada sitasi & jalankan clean + build \\
+\end{tabular}
+
+\cheathead{Perintah pembersih}
+\begin{tabular}{@{}l@{}}
+  \code{./latex.sh clean tes} \\
+  \code{rm -rf tes/build} \\
+  \code{podman rmi texlive/texlive:latest} \\
+  \code{podman system df} \\
+\end{tabular}
+
+\end{multicols}

@@ -1,0 +1,85 @@
+% ---------------------------------------------------------------------
+%  Sampul
+% ---------------------------------------------------------------------
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+
+  % ---------- pita warna di atas
+  \fill[accent] (current page.north west)
+    rectangle ([yshift=-9.8cm]current page.north east);
+
+  % ---------- garis tipis dekoratif
+  \draw[white!22, line width=0.5pt]
+    ([xshift=2.7cm,yshift=-2.0cm]current page.north west) --
+    ([xshift=-2.7cm,yshift=-2.0cm]current page.north east);
+  \draw[white!22, line width=0.5pt]
+    ([xshift=2.7cm,yshift=-9.15cm]current page.north west) --
+    ([xshift=-2.7cm,yshift=-9.15cm]current page.north east);
+
+  % ---------- titik-titik dekoratif kanan atas
+  \foreach \i in {0,...,5} {
+    \foreach \j in {0,...,3} {
+      \fill[white!35]
+        ([xshift=-2.7cm-0.42cm*\i,yshift=-2.45cm-0.42cm*\j]current page.north east)
+        circle (1.05pt);
+    }
+  }
+
+  % ---------- teks sampul
+  \node[anchor=north west, text=white!75,
+        font=\sffamily\bfseries\fontsize{9}{11}\selectfont]
+    at ([xshift=2.7cm,yshift=-3.0cm]current page.north west)
+    {\textls[150]{PANDUAN PRAKTIS}};
+
+  \node[anchor=north west, text=white,
+        font=\sffamily\bfseries\fontsize{58}{62}\selectfont]
+    at ([xshift=2.6cm,yshift=-3.75cm]current page.north west) {LaTeX};
+
+  \node[anchor=north west, text=white!92, text width=12.4cm,
+        font=\sffamily\fontsize{14.5}{19}\selectfont]
+    at ([xshift=2.7cm,yshift=-6.55cm]current page.north west)
+    {Panduan menulis dokumen teknis dan profesional\\
+     dari nol sampai arsip PDF rapi.};
+
+  \node[anchor=north west, text=white!62,
+        font=\sffamily\fontsize{10}{13}\selectfont]
+    at ([xshift=2.7cm,yshift=-8.55cm]current page.north west)
+    {Podman / Docker \textperiodcentered\ TeX Live 2026 \textperiodcentered\ Tanpa instalasi};
+
+  % ---------- kotak terminal
+  \node[anchor=north west, fill=accentdark, rounded corners=3pt,
+        text width=12.9cm, inner sep=11pt, align=left,
+        font=\ttfamily\small, text=white]
+    at ([xshift=2.7cm,yshift=-11.15cm]current page.north west) {%
+      \textcolor{white!45}{\$} ./latex.sh build laporan-lab\\[3pt]
+      \textcolor{accent!40}{->} output/laporan-lab/laporan-lab-06-Desember-2026-v1.pdf\\[2pt]
+      \textcolor{white!55}{->} output/laporan-lab/latest.pdf};
+  \fill[white!25] ([xshift=3.15cm,yshift=-10.62cm]current page.north west) circle (2pt);
+  \fill[white!25] ([xshift=3.6cm,yshift=-10.62cm]current page.north west) circle (2pt);
+  \fill[white!25] ([xshift=4.05cm,yshift=-10.62cm]current page.north west) circle (2pt);
+
+  % ---------- isi panduan sekilas
+  \node[anchor=north west, text width=13.0cm, align=left,
+        font=\sffamily\small, text=ink]
+    at ([xshift=2.7cm,yshift=-14.35cm]current page.north west) {%
+      \textcolor{accent}{\bfseries 01}\enspace Cara kerja LaTeX
+      \hfill
+      \textcolor{accent}{\bfseries 02}\enspace Perintah sehari-hari\\[5pt]
+      \textcolor{accent}{\bfseries 03}\enspace Container \& Podman
+      \hfill
+      \textcolor{accent}{\bfseries 04}\enspace Cheatsheet \& solusi error};
+
+  % ---------- kaki sampul
+  \draw[rule, line width=0.5pt]
+    ([xshift=2.7cm,yshift=2.55cm]current page.south west) --
+    ([xshift=-2.7cm,yshift=2.55cm]current page.south east);
+  \node[anchor=south west, text=muted, font=\sffamily\small]
+    at ([xshift=2.7cm,yshift=1.85cm]current page.south west)
+    {Edisi 2 \textperiodcentered\ 2026};
+  \node[anchor=south east, text=muted, font=\sffamily\small]
+    at ([xshift=-2.7cm,yshift=1.85cm]current page.south east)
+    {\textls[90]{LATEX MANUAL}};
+
+\end{tikzpicture}
+\end{titlepage}

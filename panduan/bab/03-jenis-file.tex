@@ -1,0 +1,207 @@
+% =====================================================================
+\chapter{Jenis-Jenis File}
+% =====================================================================
+
+\begin{tldr}
+  \bhead{accent}{\faIcon{bolt}\enspace TL;DR}
+  Hanya ada tiga jenis file yang perlu kamu pedulikan:
+  \code{.tex} (tulisanmu), \code{.bib} (daftar referensi), dan gambar.
+  Semua file lain di folder \code{build/} dibuat otomatis oleh compiler
+  dan boleh dihapus. Jangan pernah mengedit isi \code{build/}.
+\end{tldr}
+
+\section{Peta file proyek}
+
+Proyek \code{tes} sengaja dipecah menjadi banyak file kecil supaya mudah
+diedit. Satu file untuk satu urusan.
+
+\begin{codebox}
+\begin{lstlisting}[style=tree]
+tes/
++-- main.tex                 urutan halaman (jarang diubah)
++-- daftar-pustaka.bib       database referensi
++-- config/
+|   +-- preamble.tex         format: margin, font, spasi, header
+|   `-- metadata.tex         judul, penulis, instansi, tahun
++-- frontmatter/
+|   +-- 00-sampul.tex        halaman judul
+|   +-- 01-kata-pengantar.tex
+|   +-- 02-ringkasan.tex     ringkasan dokumen
+|   +-- 03-daftar-isi.tex
+|   +-- 04-daftar-tabel-gambar.tex
+|   `-- 05-daftar-lampiran.tex
++-- chapters/
+|   +-- 01-pendahuluan.tex   BAB I
+|   +-- 02-tinjauan-pustaka.tex  BAB II
+|   +-- 03-metodologi.tex    BAB III
+|   +-- 04-hasil.tex         BAB IV
+|   `-- 05-kesimpulan.tex    BAB V
++-- backmatter/
+|   +-- daftar-pustaka.tex   pemanggil biblatex
+|   `-- lampiran.tex         lampiran
++-- images/                  gambar (jpg, png, pdf)
+`-- build/                   hasil compile (sementara)
+\end{lstlisting}
+\end{codebox}
+
+\section{File sumber: yang kamu sentuh}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}L{2.9cm} X C{1.6cm}@{}}
+  \toprule
+  \rowcolor{accentlight}
+  \textbf{Ekstensi} & \textbf{Isi} & \textbf{Diedit?} \\
+  \midrule
+  \code{.tex} & Dokumen dan perintah LaTeX. Semua tulisanmu ada di sini. & \textcolor{accent}{\faIcon{check}} \\
+  \addlinespace[2pt]
+  \code{.bib} & Database referensi format BibTeX/BibLaTeX. & \textcolor{accent}{\faIcon{check}} \\
+  \addlinespace[2pt]
+  \code{.sty} & Paket: kumpulan perintah siap pakai (mis.\ \code{titlesec}, \code{booktabs}). Sudah ada di image. & \textcolor{warm}{\faIcon{times}} \\
+  \addlinespace[2pt]
+  \code{.cls} & Kelas dokumen, penentu kerangka dasar (di sini \code{book}). & \textcolor{warm}{\faIcon{times}} \\
+  \addlinespace[2pt]
+  \code{.jpg}, \code{.png} & Gambar untuk \code{\textbackslash includegraphics}. & \textcolor{accent}{\faIcon{check}} \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Apa itu paket dan kelas dokumen}
+
+Dua istilah ini muncul di hampir setiap tutorial LaTeX, jadi mari
+diluruskan.
+
+\begin{itemize}
+  \item \textbf{Kelas dokumen} (\code{.cls}) menentukan kerangka besar:
+        apakah dokumennya artikel, laporan, atau buku. Template ini
+        memakai kelas \code{book} karena dokumen ini punya bab.
+  \item \textbf{Paket} (\code{.sty}) menambah kemampuan. Contoh:
+        \code{graphicx} untuk menyisipkan gambar, \code{booktabs} untuk
+        tabel bergaris rapi, \code{biblatex} untuk daftar pustaka.
+        Paket dipanggil dengan \code{\textbackslash usepackage\{...\}}.
+\end{itemize}
+
+\begin{note}
+  \bhead{muted}{\faIcon{info-circle}\enspace Tidak perlu cari paket}
+  Image TeX Live di sini \textbf{lengkap}. Hampir semua paket yang
+  disebut di internet sudah tersedia. Kalau sebuah tutorial menyuruh
+  \code{\textbackslash usepackage\{sesuatu\}}, tinggal tulis dan
+  compile; tidak ada yang perlu diunduh.
+\end{note}
+
+\section{File hasil mesin: jangan disentuh}
+
+File-file ini muncul setelah compile. Isinya bukan untuk dibaca
+manusia, tapi untuk ``diingat'' oleh compiler pada pass berikutnya.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}L{2.9cm} X C{1.7cm}@{}}
+  \toprule
+  \rowcolor{accentlight}
+  \textbf{Ekstensi} & \textbf{Isi} & \textbf{Aman dihapus?} \\
+  \midrule
+  \code{.aux} & Label, nomor halaman, rujukan silang. & \textcolor{accent}{\faIcon{check}} \\
+  \addlinespace[1pt]
+  \code{.toc} & Daftar isi terhitung. & \textcolor{accent}{\faIcon{check}} \\
+  \addlinespace[1pt]
+  \code{.lof}, \code{.lot} & Daftar gambar dan daftar tabel. & \textcolor{accent}{\faIcon{check}} \\
+  \addlinespace[1pt]
+  \code{.bbl}, \code{.bcf} & Daftar pustaka hasil olahan Biber. & \textcolor{accent}{\faIcon{check}} \\
+  \addlinespace[1pt]
+  \code{.blg} & Log Biber; berguna saat sitasi bermasalah. & \textcolor{accent}{\faIcon{check}} \\
+  \addlinespace[1pt]
+  \code{.log} & Log lengkap proses compile. & \textcolor{accent}{\faIcon{check}} \\
+  \addlinespace[1pt]
+  \code{.out} & Bookmark dan metadata PDF. & \textcolor{accent}{\faIcon{check}} \\
+  \addlinespace[1pt]
+  \code{.synctex.gz} & Peta kode ke PDF untuk lompat balik. & \textcolor{accent}{\faIcon{check}} \\
+  \addlinespace[1pt]
+  \code{.fls}, \code{.fdb\_latexmk} & Catatan file yang dipakai \code{latexmk}. & \textcolor{accent}{\faIcon{check}} \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{warn}
+  \bhead{warm}{\faIcon{exclamation-triangle}\enspace Jangan edit atau hapus manual}
+  Menghapus file di \code{build/} lewat terminal boleh, tapi cara paling
+  aman adalah \code{./latex.sh clean tes}. Menghapus sebagian file
+  (misalnya hanya \code{.aux}) bisa membuat nomor halaman dan daftar isi
+  kacau sampai compile berikutnya.
+\end{warn}
+
+\section{Struktur folder dan tugasnya}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}L{3.0cm} L{5.6cm} X@{}}
+  \toprule
+  \rowcolor{accentlight}
+  \textbf{Folder} & \textbf{Isi} & \textbf{Kapan dibuka} \\
+  \midrule
+  \code{config/} & Format dokumen dan data penulis. & Saat mengganti judul, nama, atau tampilan. \\
+  \addlinespace[2pt]
+  \code{frontmatter/} & Halaman-halaman awal. & Saat mengisi ringkasan atau kata pengantar. \\
+  \addlinespace[2pt]
+  \code{chapters/} & Isi utama, satu file per bab. & Hampir setiap hari saat menulis. \\
+  \addlinespace[2pt]
+  \code{backmatter/} & Daftar pustaka dan lampiran. & Saat menambah lampiran. \\
+  \addlinespace[2pt]
+  \code{images/} & Semua gambar. & Saat menambah foto atau diagram. \\
+  \addlinespace[2pt]
+  \code{build/} & Hasil compile. & Hanya untuk mengambil \code{main.pdf}. \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\section{File gambar}
+
+Gambar disimpan di \code{images/} dan dipanggil tanpa path folder,
+karena \code{preamble.tex} sudah mengatur \code{graphicspath}.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}L{3.3cm} X@{}}
+  \toprule
+  \rowcolor{accentlight}
+  \textbf{Format} & \textbf{Keterangan} \\
+  \midrule
+  \code{.jpg} & Foto. Paling umum dan ukurannya kecil. \\
+  \addlinespace[1pt]
+  \code{.png} & Tangkapan layar, diagram, atau gambar dengan latar transparan. \\
+  \addlinespace[1pt]
+  \code{.pdf} & Gambar vektor. Tajam di segala ukuran, cocok untuk diagram. \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{itemize}
+  \item Gunakan nama file tanpa spasi: \code{foto-lab.jpg}, bukan
+        \code{foto lab.jpg}.
+  \item Resolusi 150--300 dpi sudah cukup untuk cetak.
+  \item Ukuran di dokumen diatur dengan \code{width=0.8\textbackslash textwidth},
+        jadi ukuran asli file tidak perlu dipotong dulu.
+\end{itemize}
+
+\section{Backup: apa yang perlu disimpan}
+
+Simpan \code{.tex}, \code{.bib}, dan \code{images/}. Buang
+\code{build/}. File \code{.gitignore} di folder utama sudah mengatur
+ini kalau kamu memakai Git.
+
+\begin{codebox}
+\begin{lstlisting}[style=tree]
+build/
+*.aux
+*.bbl
+*.bcf
+*.log
+*.toc
+*.synctex.gz
+\end{lstlisting}
+\end{codebox}
+
+\begin{tldr}
+  \bhead{accent}{\faIcon{bolt}\enspace Intinya}
+  \begin{itemize}[topsep=2pt]
+    \item \code{.tex} dan \code{.bib}: tulis dan backup.
+    \item \code{.sty} dan \code{.cls}: disediakan image, tidak diedit.
+    \item \code{build/}: hasil mesin, boleh dihapus, jangan diedit.
+  \end{itemize}
+\end{tldr}
